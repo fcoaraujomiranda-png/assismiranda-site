@@ -121,6 +121,7 @@ footer{padding:36px 0 100px;background:var(--deep);color:#fff;font-size:13px;let
 .videos figure{margin:0}
 .videos button,.videos iframe{display:block;width:100%;aspect-ratio:16/9;border:0;background:var(--deep) center/cover no-repeat;color:#fff;font-size:40px;cursor:pointer}
 .videos .vertical button,.videos .vertical iframe{aspect-ratio:9/16}
+.videos .instagram iframe{aspect-ratio:auto;height:620px;background:#fff}
 .videos figcaption{padding:10px 0;font-weight:700}
 #zoom{margin:auto;width:min(900px,92vw);border:0;padding:16px;background:var(--cream);color:var(--deep);text-align:center}
 #zoom::backdrop{background:rgba(8,12,24,.85)}
@@ -359,7 +360,7 @@ if (TRABALHOS.length) {
 ((window.DADOS && window.DADOS.videos) || []).forEach(v => {
   const d = lerVideo(v.url);
   if (!d) return;
-  const caixa = el('figure', { className: d.vertical || v.vertical ? 'vertical' : '' });
+  const caixa = el('figure', { className: d.instagram ? 'vertical instagram' : d.vertical || v.vertical ? 'vertical' : '' });
   const b = el('button', { type: 'button', textContent: '▶' });
   b.setAttribute('aria-label', 'Reproduzir ' + v.titulo);
   if (d.capa) b.style.backgroundImage = 'url("' + d.capa + '")';

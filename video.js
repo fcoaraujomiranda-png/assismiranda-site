@@ -1,4 +1,4 @@
-// Reconhece links do YouTube, Vimeo e Google Drive (usado pelo site e pelo painel)
+// Reconhece links do YouTube, Vimeo, Google Drive e Instagram (usado pelo site e pelo painel)
 function lerVideo(endereco) {
   let u;
   try { u = new URL(String(endereco).trim()); } catch (e) { return null; }
@@ -15,6 +15,15 @@ function lerVideo(endereco) {
   if (host === 'vimeo.com' && /^\d+$/.test(partes[0] || '')) {
     const chave = /^\w+$/.test(partes[1] || '') ? '&h=' + partes[1] : '';
     return { player: 'https://player.vimeo.com/video/' + partes[0] + '?autoplay=1' + chave, capa: '', vertical: false };
+  }
+  if (host === 'instagram.com') {
+    // aceita /reel/CODIGO, /p/CODIGO e /usuario/reel/CODIGO
+    const i = partes.findIndex(p => ['reel', 'reels', 'p', 'tv'].includes(p));
+    const cod = i >= 0 && i <= 1 ? partes[i + 1] : null;
+    if (cod && /^[\w-]{5,}$/.test(cod)) return {
+      player: 'https://www.instagram.com/' + (partes[i] === 'p' ? 'p' : 'reel') + '/' + cod + '/embed/',
+      capa: '', vertical: true, instagram: true
+    };
   }
   if (host === 'drive.google.com') {
     const arq = partes[0] === 'file' && partes[1] === 'd' ? partes[2]

@@ -207,7 +207,7 @@ window.CONTEUDO = {
     "chamada": "Redes e contato",
     "titulo": "Vamos criar algo juntos?",
     "whatsapp": "5586921434354",
-    "mensagem": "Olá, Assis! Vim pelo seu site.",
+    "mensagem": "Olá, Assis! Vim pelo seu site, gostaria de falar sobre",
     "instagram": "https://www.instagram.com/assismirandaof/",
     "instagramNome": "@assismirandaof",
     "redes": [

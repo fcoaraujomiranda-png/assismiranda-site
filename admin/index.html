@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: https://i.ytimg.com; connect-src https://api.github.com; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: https://i.ytimg.com https://drive.google.com https://*.googleusercontent.com; connect-src https://api.github.com; form-action 'none'; base-uri 'none'">
 <title>Painel | Assis Miranda</title>
 <style>
 *{box-sizing:border-box}
@@ -69,8 +69,10 @@ button:disabled{opacity:.45;cursor:default}
       <form id="novoVideo">
         <label for="vTitulo">Título</label>
         <input type="text" id="vTitulo" required maxlength="120">
-        <label for="vUrl">Link do YouTube ou Vimeo</label>
+        <label for="vUrl">Link do YouTube, Vimeo ou Google Drive</label>
         <input type="url" id="vUrl" required placeholder="https://youtu.be/...">
+        <p>No Drive, use o link do <b>vídeo</b> (não o da pasta) e compartilhe como <b>Qualquer pessoa com o link</b>.</p>
+        <label><input type="checkbox" id="vVertical"> Vídeo em pé (formato Reels)</label>
         <p><button type="submit">Adicionar vídeo</button></p>
         <p class="erro" id="erroVideo" role="alert"></p>
       </form>
@@ -238,9 +240,9 @@ $('sair').onclick = () => {
 $('novoVideo').onsubmit = e => {
   e.preventDefault();
   const url = $('vUrl').value.trim();
-  if (!lerVideo(url)) { $('erroVideo').textContent = 'Use um link de vídeo do YouTube ou do Vimeo.'; return; }
+  if (!lerVideo(url)) { $('erroVideo').textContent = 'Use o link de um vídeo do YouTube, Vimeo ou Google Drive (link de pasta não serve).'; return; }
   $('erroVideo').textContent = '';
-  dados.videos.push({ titulo: $('vTitulo').value.trim(), url });
+  dados.videos.push({ titulo: $('vTitulo').value.trim(), url, ...($('vVertical').checked && { vertical: true }) });
   e.target.reset();
   marcar(true);
   desenhar();

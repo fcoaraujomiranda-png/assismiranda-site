@@ -162,19 +162,21 @@ async function atualizarDrive() {
   catch (e) { nuvem('Drive: ' + e.message); }
 }
 let fila = Promise.resolve();
-function enviarAoDrive(arquivo) {
-  if (!conexao()) return;
+function enviarAoDrive(arquivo, comLink = false) {
+  if (!conexao()) return Promise.resolve(null);
   const dados = JSON.parse(JSON.stringify(atual()));
   const base64 = new Promise(ok => { const f = new FileReader(); f.onload = () => ok(f.result.split(',')[1]); f.readAsDataURL(arquivo); });
   nuvem('Salvando no Drive...');
   fila = fila.then(async () => {
     try {
-      await drive({ acao: 'salvar', numero: dados.numero, dados, pdf: await base64 });
+      const resposta = await drive({ acao: 'salvar', numero: dados.numero, dados, pdf: await base64, link: comLink });
       noDrive = noDrive.filter(o => o.numero !== dados.numero).concat({ numero: dados.numero, cliente: dados.cliente });
       listar();
       nuvem('Orçamento ' + dados.numero + ' salvo no Drive.');
-    } catch (e) { nuvem('NÃO salvou no Drive: ' + e.message); }
+      return resposta;
+    } catch (e) { nuvem('NÃO salvou no Drive: ' + e.message); return null; }
   });
+  return fila;
 }
 function preencher(o) {
   CAMPOS.forEach(c => $(c).value = o[c] ?? '');
@@ -386,11 +388,12 @@ function texto() {
     ...(Number($('validade').value) ? ['Válido por ' + $('validade').value + ' dias.'] : [])].join('\n');
 }
 
-function abrirWhats() {
+function enderecoWhats(extra = '') {
   let n = $('fone').value.replace(/\D/g, '');
   if (n.length === 10 || n.length === 11) n = '55' + n;
-  window.open('https://wa.me/' + n + '?text=' + encodeURIComponent(texto()), '_blank', 'noopener');
+  return 'https://wa.me/' + n + '?text=' + encodeURIComponent(texto() + extra);
 }
+const abrirWhats = () => window.open(enderecoWhats(), '_blank', 'noopener');
 
 const pronto = () => {
   const falta = !itens.length ? 'Adicione pelo menos um serviço.'
@@ -400,16 +403,33 @@ const pronto = () => {
   return !falta;
 };
 $('baixar').onclick = () => { if (!pronto()) return; guardar(); const arquivo = gerarPdf(); enviarAoDrive(arquivo); baixar(arquivo); $('aviso').textContent = 'PDF baixado.'; };
-// abre a conversa do número do cliente; o WhatsApp não deixa um site anexar o arquivo sozinho
-$('mensagem').onclick = () => {
+// abre a conversa do número do cliente, com o link do PDF quando o Drive está conectado
+$('mensagem').onclick = async () => {
   if (!pronto()) return;
   if ($('fone').value.replace(/\D/g, '').length < 10) { $('aviso').textContent = 'Preencha o WhatsApp do cliente com DDD.'; return; }
   guardar();
   const arquivo = gerarPdf();
-  enviarAoDrive(arquivo);
-  baixar(arquivo);
-  abrirWhats();
-  $('aviso').textContent = 'PDF baixado. Na conversa do cliente, toque no clipe e anexe o arquivo.';
+  const semLink = motivo => {
+    baixar(arquivo);
+    $('aviso').textContent = motivo + ' PDF baixado: anexe pelo clipe na conversa.';
+  };
+  if (!conexao()) { abrirWhats(); return semLink('Drive não conectado.'); }
+  // a aba precisa abrir já no clique, senão o navegador bloqueia
+  const aba = window.open('', '_blank');
+  if (aba) { aba.opener = null; aba.document.body.textContent = 'Preparando o link do orçamento...'; }
+  $('mensagem').disabled = true;
+  $('aviso').textContent = 'Preparando o link...';
+  const resposta = await enviarAoDrive(arquivo, true);
+  $('mensagem').disabled = false;
+  const link = resposta && resposta.link;
+  const destino = enderecoWhats(link ? '\n\nPDF do orçamento: ' + link : '');
+  if (!link) semLink(resposta ? 'Atualize o script do Drive para enviar o link.' : 'Não consegui gerar o link.');
+  if (aba) {
+    aba.location.href = destino;
+    if (link) $('aviso').textContent = 'Conversa aberta com o link do PDF. Confira e envie.';
+  } else {
+    $('aviso').append(' ', el('a', { href: destino, target: '_blank', rel: 'noopener', textContent: 'Abrir a conversa no WhatsApp' }));
+  }
 };
 $('enviar').onclick = async () => {
   if (!pronto()) return;

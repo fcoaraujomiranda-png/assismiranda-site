@@ -43,7 +43,17 @@ button.zap{background:#25d366;border-color:#25d366;color:#05250f}
         <div><label for="fone">WhatsApp com DDD</label><input id="fone" type="tel" autocomplete="off"></div>
       </div>
       <label for="documento">CPF, CNPJ ou RG (obrigatório)</label><input id="documento" autocomplete="off">
-      <label for="endereco">Endereço (obrigatório)</label><textarea id="endereco" rows="2" autocomplete="off"></textarea>
+      <fieldset>
+        <legend>Endereço</legend>
+        <label for="rua">Rua (obrigatório)</label><input id="rua" autocomplete="off">
+        <div class="linha">
+          <div><label for="num">Nº (obrigatório, ou S/N)</label><input id="num" autocomplete="off"></div>
+          <div><label for="complemento">Complemento</label><input id="complemento" autocomplete="off"></div>
+          <div><label for="bairro">Bairro (obrigatório)</label><input id="bairro" autocomplete="off"></div>
+          <div><label for="cidade">Cidade (obrigatório)</label><input id="cidade" autocomplete="off"></div>
+        </div>
+        <label for="cep">CEP</label><input id="cep" inputmode="numeric" autocomplete="off">
+      </fieldset>
     </section>
     <section>
       <h2>Serviços</h2>
@@ -107,7 +117,7 @@ const $ = id => document.getElementById(id);
 const el = (tag, props) => Object.assign(document.createElement(tag), props);
 const C = window.CONTEUDO, cores = C.aparencia.cores;
 const reais = v => (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-const CAMPOS = ['cliente', 'empresa', 'fone', 'documento', 'endereco', 'desconto', 'prazo', 'validade', 'numero', 'pagamento', 'obs'];
+const CAMPOS = ['cliente', 'empresa', 'fone', 'documento', 'rua', 'num', 'complemento', 'bairro', 'cidade', 'cep', 'desconto', 'prazo', 'validade', 'numero', 'pagamento', 'obs'];
 let itens = [];
 const logo = new Image();
 logo.onload = () => desenhar();
@@ -188,6 +198,8 @@ function enviarAoDrive(arquivo, comLink = false) {
 }
 function preencher(o) {
   CAMPOS.forEach(c => $(c).value = o[c] ?? '');
+  // orçamentos antigos tinham o endereço em um campo só
+  if (o.endereco && !o.rua) $('rua').value = o.endereco;
   // orçamentos antigos não têm a lista: vêm com todas marcadas
   caixas().forEach(c => c.checked = !o.formas || o.formas.includes(c.value));
   itens = o.itens || [];
@@ -301,8 +313,10 @@ function desenhar() {
   paragrafo('CLIENTE', M, L - 2 * M, 20, 700, cores.rust);
   paragrafo($('cliente').value || '—', M, L - 2 * M, 32, 700);
   if ($('empresa').value) paragrafo($('empresa').value, M, L - 2 * M, 24, 400);
-  [['CPF/CNPJ/RG: ', 'documento'], ['Endereço: ', 'endereco'], ['WhatsApp: ', 'fone']].forEach(([rotulo, id]) => {
-    if ($(id).value.trim()) paragrafo(rotulo + $(id).value.trim(), M, L - 2 * M, 22, 400);
+  const v = id => $(id).value.trim();
+  const endereco = [[v('rua'), v('num'), v('complemento')].filter(Boolean).join(', '), v('bairro'), v('cidade'), v('cep') && 'CEP ' + v('cep')].filter(Boolean).join(' - ');
+  [['CPF/CNPJ/RG: ', v('documento')], ['Endereço: ', endereco], ['WhatsApp: ', v('fone')]].forEach(([rotulo, valor]) => {
+    if (valor) paragrafo(rotulo + valor, M, L - 2 * M, 22, 400);
   });
   y += 36;
 
@@ -408,7 +422,7 @@ const abrirWhats = () => window.open(enderecoWhats(), '_blank', 'noopener');
 const pronto = () => {
   const falta = !itens.length ? 'Adicione pelo menos um serviço.'
     : !$('documento').value.trim() ? 'Preencha o CPF, CNPJ ou RG do cliente.'
-    : !$('endereco').value.trim() ? 'Preencha o endereço do cliente.' : '';
+    : ['rua', 'num', 'bairro', 'cidade'].some(c => !$(c).value.trim()) ? 'Preencha o endereço: rua, nº, bairro e cidade.' : '';
   $('aviso').textContent = falta;
   return !falta;
 };

@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: https://i.ytimg.com; connect-src https://api.github.com; form-action 'none'; base-uri 'none'">
+<title>Painel | Assis Miranda</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#ecd6cb;color:#0f2444;font:16px/1.5 "Segoe UI",Arial,sans-serif}
+header{background:#0f2444;color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:5px solid #ec8a2c}
+header a{color:#fff}
+main{max-width:820px;margin:auto;padding:20px 16px 120px}
+section{background:#fff;padding:22px;margin-bottom:20px}
+h1{font-size:20px;margin:0}
+h2{margin:0 0 14px;font-size:22px}
+label{display:block;font-weight:700;margin:12px 0 4px}
+input[type=text],input[type=password],input[type=url],input[type=file],select{width:100%;min-height:44px;padding:8px 12px;border:2px solid #c9b3a6;font:inherit;background:#fff;color:inherit}
+input[type=checkbox]{width:18px;height:18px;vertical-align:-3px}
+button{min-height:44px;padding:0 18px;border:2px solid #0f2444;border-radius:999px;background:#fff;color:#0f2444;font:700 14px "Segoe UI",Arial,sans-serif;cursor:pointer}
+button.main{background:#ec8a2c;border-color:#ec8a2c}
+button:disabled{opacity:.45;cursor:default}
+.lista{list-style:none;margin:18px 0 0;padding:0}
+.lista li{display:grid;grid-template-columns:96px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid #e3d3ca}
+.lista img{width:96px;height:72px;object-fit:contain;background:#f4ece8}
+.lista input,.lista select{margin-bottom:6px}
+.lista small{display:block;word-break:break-all;color:#5c6b85}
+.acoes{display:flex;gap:6px}
+.acoes button{padding:0;width:44px}
+#barra{position:fixed;left:0;right:0;bottom:0;background:#0f2444;color:#fff;padding:14px 20px;display:flex;justify-content:center;align-items:center;gap:16px;flex-wrap:wrap}
+[hidden]{display:none!important}
+.erro{color:#a11212;font-weight:700}
+@media(max-width:560px){.lista li{grid-template-columns:72px 1fr}.lista img{width:72px;height:54px}.acoes{grid-column:2}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Painel · Assis Miranda</h1>
+  <div><a href="../" target="_blank" rel="noopener">Ver o site ↗</a> <button type="button" id="sair" hidden>Sair</button></div>
+</header>
+<main>
+  <section id="entrada">
+    <h2>Entrar</h2>
+    <p>Cole a sua chave de acesso do GitHub. Ela fica só neste navegador e é enviada apenas ao GitHub.</p>
+    <form id="login">
+      <label for="chave">Chave de acesso</label>
+      <input type="password" id="chave" autocomplete="off" required>
+      <label><input type="checkbox" id="lembrar"> Lembrar neste computador (não marque em computador de outra pessoa)</label>
+      <p><button type="submit" class="main">Entrar</button></p>
+      <p class="erro" id="erroLogin" role="alert"></p>
+    </form>
+    <details>
+      <summary>Como criar a chave (só na primeira vez)</summary>
+      <ol>
+        <li>Abra <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">a página de nova chave no GitHub</a>.</li>
+        <li>Nome: <b>painel do site</b>. Escolha a validade.</li>
+        <li>Em <b>Repository access</b>, marque <b>Only select repositories</b> e escolha <b>assismiranda-site</b>.</li>
+        <li>Em <b>Permissions</b>, adicione <b>Contents</b> com <b>Read and write</b>.</li>
+        <li>Clique em <b>Generate token</b>, copie a chave e cole aqui.</li>
+      </ol>
+    </details>
+  </section>
+
+  <div id="painel" hidden>
+    <section>
+      <h2>Vídeos</h2>
+      <form id="novoVideo">
+        <label for="vTitulo">Título</label>
+        <input type="text" id="vTitulo" required maxlength="120">
+        <label for="vUrl">Link do YouTube ou Vimeo</label>
+        <input type="url" id="vUrl" required placeholder="https://youtu.be/...">
+        <p><button type="submit">Adicionar vídeo</button></p>
+        <p class="erro" id="erroVideo" role="alert"></p>
+      </form>
+      <ul class="lista" id="videos"></ul>
+    </section>
+
+    <section>
+      <h2>Galeria de trabalhos</h2>
+      <form id="novaImagem">
+        <label for="iArquivo">Imagens (pode escolher várias)</label>
+        <input type="file" id="iArquivo" accept="image/*" multiple required>
+        <label for="iNome">Nome / legenda</label>
+        <input type="text" id="iNome" required maxlength="160">
+        <label for="iTipo">Categoria</label>
+        <select id="iTipo"></select>
+        <p><button type="submit">Adicionar à galeria</button></p>
+        <p class="erro" id="erroImagem" role="alert"></p>
+      </form>
+      <ul class="lista" id="trabalhos"></ul>
+    </section>
+  </div>
+</main>
+<div id="barra" hidden>
+  <span id="estado" role="status"></span>
+  <button type="button" class="main" id="publicar" disabled>Publicar no site</button>
+</div>
+
+<script src="../video.js"></script>
+<script>
+const REPO = 'fcoaraujomiranda-png/assismiranda-site';
+const TIPOS = { identidade: 'Identidades visuais', logo: 'Logomarcas', camisa: 'Camisas' };
+const $ = id => document.getElementById(id);
+const el = (tag, props) => Object.assign(document.createElement(tag), props);
+let chave = '', base = '', dados = null, originais = [], mudou = false;
+
+async function api(caminho, opcoes = {}) {
+  const r = await fetch('https://api.github.com/repos/' + REPO + caminho, {
+    method: opcoes.method || 'GET', cache: 'no-store',
+    headers: { Authorization: 'Bearer ' + chave, Accept: 'application/vnd.github+json' },
+    body: opcoes.body ? JSON.stringify(opcoes.body) : undefined
+  });
+  if (!r.ok) throw Object.assign(new Error('GitHub ' + r.status), { status: r.status });
+  return r.json();
+}
+
+const deB64 = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g, '')), c => c.charCodeAt(0)));
+
+function explicar(e) {
+  if (e.status === 401) return 'Chave inválida ou vencida.';
+  if (e.status === 403 || e.status === 404) return 'A chave não tem permissão de Contents (Read and write) neste repositório.';
+  if (e.status === 422 || e.status === 409) return 'O site foi alterado em outro lugar. Recarregue o painel e refaça a mudança.';
+  return 'Não foi possível falar com o GitHub (' + e.message + '). Tente de novo.';
+}
+
+async function entrar() {
+  base = (await api('/git/ref/heads/main')).object.sha;
+  const texto = deB64((await api('/contents/dados.js?ref=' + base)).content);
+  dados = JSON.parse(texto.slice(texto.indexOf('{'), texto.lastIndexOf('}') + 1));
+  originais = dados.trabalhos.map(t => t.arquivo);
+  $('entrada').hidden = true;
+  $('painel').hidden = $('barra').hidden = $('sair').hidden = false;
+  marcar(false);
+  desenhar();
+}
+
+function marcar(v, aviso) {
+  mudou = v;
+  $('publicar').disabled = !v;
+  $('estado').textContent = aviso || (v ? 'Há mudanças ainda não publicadas.' : 'Nada para publicar.');
+}
+
+function botoes(lista, i) {
+  const caixa = el('div', { className: 'acoes' });
+  const acao = (texto, rotulo, desativado, fazer) => {
+    const b = el('button', { type: 'button', textContent: texto, title: rotulo, disabled: desativado });
+    b.setAttribute('aria-label', rotulo);
+    b.onclick = () => { if (fazer() !== false) { marcar(true); desenhar(); } };
+    caixa.append(b);
+  };
+  const trocar = j => { [lista[i], lista[j]] = [lista[j], lista[i]]; };
+  acao('↑', 'Subir', i === 0, () => trocar(i - 1));
+  acao('↓', 'Descer', i === lista.length - 1, () => trocar(i + 1));
+  acao('✕', 'Excluir', false, () => {
+    if (!confirm('Excluir "' + (lista[i].titulo || lista[i].nome) + '"?')) return false;
+    lista.splice(i, 1);
+  });
+  return caixa;
+}
+
+function campo(obj, prop) {
+  const c = el('input', { type: 'text', value: obj[prop] });
+  c.oninput = () => { obj[prop] = c.value; marcar(true); };
+  return c;
+}
+
+function seletor(select, valor) {
+  Object.entries(TIPOS).forEach(([v, t]) => select.append(el('option', { value: v, textContent: t })));
+  if (valor) select.value = valor;
+  return select;
+}
+
+function desenhar() {
+  $('videos').replaceChildren(...dados.videos.map((v, i) => {
+    const li = el('li'), d = lerVideo(v.url), meio = el('div');
+    const img = el('img', { alt: '' });
+    if (d && d.capa) img.src = d.capa;
+    meio.append(campo(v, 'titulo'), el('small', { textContent: v.url }));
+    li.append(img, meio, botoes(dados.videos, i));
+    return li;
+  }));
+  $('trabalhos').replaceChildren(...dados.trabalhos.map((t, i) => {
+    const li = el('li'), meio = el('div');
+    const s = seletor(el('select'), t.tipo);
+    s.onchange = () => { t.tipo = s.value; marcar(true); };
+    meio.append(campo(t, 'nome'), s);
+    li.append(el('img', { src: t.previa || '../' + t.arquivo, alt: '' }), meio, botoes(dados.trabalhos, i));
+    return li;
+  }));
+}
+
+// reduz a imagem no próprio navegador antes de enviar
+function preparar(arquivo) {
+  return new Promise((ok, falha) => {
+    const leitor = new FileReader();
+    leitor.onerror = falha;
+    leitor.onload = () => {
+      const img = new Image();
+      img.onerror = falha;
+      img.onload = () => {
+        const k = Math.min(1, 1600 / Math.max(img.width, img.height));
+        const c = el('canvas', { width: Math.round(img.width * k), height: Math.round(img.height * k) });
+        const g = c.getContext('2d');
+        g.fillStyle = '#fff';
+        g.fillRect(0, 0, c.width, c.height);
+        g.drawImage(img, 0, 0, c.width, c.height);
+        ok({ previa: c.toDataURL('image/jpeg', .85), largura: c.width, altura: c.height });
+      };
+      img.src = leitor.result;
+    };
+    leitor.readAsDataURL(arquivo);
+  });
+}
+
+const apelido = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 50) || 'imagem';
+
+$('login').onsubmit = async e => {
+  e.preventDefault();
+  $('erroLogin').textContent = '';
+  chave = $('chave').value.trim();
+  try {
+    await entrar();
+    ($('lembrar').checked ? localStorage : sessionStorage).setItem('chavePainel', chave);
+    $('chave').value = '';
+  } catch (erro) { chave = ''; $('erroLogin').textContent = explicar(erro); }
+};
+
+$('sair').onclick = () => {
+  if (mudou && !confirm('Sair sem publicar as mudanças?')) return;
+  mudou = false;
+  localStorage.removeItem('chavePainel');
+  sessionStorage.removeItem('chavePainel');
+  location.reload();
+};
+
+$('novoVideo').onsubmit = e => {
+  e.preventDefault();
+  const url = $('vUrl').value.trim();
+  if (!lerVideo(url)) { $('erroVideo').textContent = 'Use um link de vídeo do YouTube ou do Vimeo.'; return; }
+  $('erroVideo').textContent = '';
+  dados.videos.push({ titulo: $('vTitulo').value.trim(), url });
+  e.target.reset();
+  marcar(true);
+  desenhar();
+};
+
+$('novaImagem').onsubmit = async e => {
+  e.preventDefault();
+  $('erroImagem').textContent = '';
+  const arquivos = [...$('iArquivo').files], nome = $('iNome').value.trim(), tipo = $('iTipo').value;
+  try {
+    for (const [i, a] of arquivos.entries()) {
+      const p = await preparar(a);
+      const item = { arquivo: 'projetos/' + apelido(nome) + '-' + Date.now().toString(36) + i + '.jpg', tipo, nome, previa: p.previa };
+      if (p.largura / p.altura > 1.7) item.largo = p.largura + '/' + p.altura;
+      dados.trabalhos.push(item);
+      marcar(true);
+    }
+    e.target.reset();
+  } catch (erro) { $('erroImagem').textContent = 'Não consegui ler uma das imagens. Use JPG, PNG ou WEBP.'; }
+  desenhar();
+};
+
+// grava tudo em um único commit, sem sobrescrever mudanças feitas em outro lugar
+$('publicar').onclick = async () => {
+  $('publicar').disabled = true;
+  $('painel').inert = true;
+  $('estado').textContent = 'Publicando...';
+  try {
+    const arvore = [];
+    for (const t of dados.trabalhos) {
+      if (!t.previa || originais.includes(t.arquivo)) continue;
+      const blob = await api('/git/blobs', { method: 'POST', body: { content: t.previa.split(',')[1], encoding: 'base64' } });
+      arvore.push({ path: t.arquivo, mode: '100644', type: 'blob', sha: blob.sha });
+    }
+    const usados = dados.trabalhos.map(t => t.arquivo);
+    originais.filter(a => a.startsWith('projetos/') && !usados.includes(a))
+      .forEach(a => arvore.push({ path: a, mode: '100644', type: 'blob', sha: null }));
+    const limpo = { trabalhos: dados.trabalhos.map(({ previa, ...resto }) => resto), videos: dados.videos };
+    arvore.push({ path: 'dados.js', mode: '100644', type: 'blob', content: 'window.DADOS = ' + JSON.stringify(limpo, null, 2) + ';\n' });
+    const anterior = await api('/git/commits/' + base);
+    const nova = await api('/git/trees', { method: 'POST', body: { base_tree: anterior.tree.sha, tree: arvore } });
+    const commit = await api('/git/commits', { method: 'POST', body: { message: 'Atualiza o site pelo painel', tree: nova.sha, parents: [base] } });
+    await api('/git/refs/heads/main', { method: 'PATCH', body: { sha: commit.sha, force: false } });
+    base = commit.sha;
+    originais = usados;
+    marcar(false, 'Publicado. O site atualiza em 1 a 10 minutos.');
+  } catch (erro) { marcar(true, explicar(erro)); }
+  $('painel').inert = false;
+};
+
+window.addEventListener('beforeunload', e => { if (mudou) e.preventDefault(); });
+seletor($('iTipo'));
+chave = localStorage.getItem('chavePainel') || sessionStorage.getItem('chavePainel') || '';
+if (chave) entrar().catch(erro => { chave = ''; $('erroLogin').textContent = explicar(erro); });
+</script>
+</body>
+</html>

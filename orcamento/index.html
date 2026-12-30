@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none'">
+<title>Orçamentos | Assis Miranda</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#ecd6cb;color:#0f2444;font:16px/1.5 "Segoe UI",Arial,sans-serif}
+header{background:#0f2444;color:#fff;padding:14px 20px;border-bottom:5px solid #ec8a2c}
+h1{font-size:20px;margin:0}
+h2{font-size:18px;margin:0 0 6px}
+main{max-width:1200px;margin:auto;padding:16px;display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+section{background:#fff;padding:18px;margin-bottom:12px}
+label{display:block;font-weight:700;font-size:13px;margin:10px 0 3px}
+input,select,textarea{width:100%;min-height:44px;padding:8px 10px;border:2px solid #c9b3a6;font:inherit;background:#fff;color:inherit}
+.linha{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+fieldset{border:2px solid #e3d3ca;margin:12px 0 0;padding:4px 12px 12px;min-width:0}
+legend{font-weight:700}
+button{min-height:44px;padding:0 18px;border:2px solid #0f2444;border-radius:999px;background:#fff;color:#0f2444;font:700 14px "Segoe UI",Arial,sans-serif;cursor:pointer}
+button.main{background:#ec8a2c;border-color:#ec8a2c}
+button.zap{background:#25d366;border-color:#25d366;color:#05250f}
+.acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#folhas canvas{display:block;width:100%;height:auto;margin-bottom:12px;box-shadow:0 6px 24px rgba(15,36,68,.25)}
+#aviso,#nuvem{font-weight:700}
+[hidden]{display:none!important}
+@media(max-width:820px){main{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><h1>Orçamentos · Assis Miranda</h1></header>
+<main>
+  <div>
+    <section>
+      <h2>Cliente</h2>
+      <label for="cliente">Nome</label><input id="cliente" autocomplete="off">
+      <div class="linha">
+        <div><label for="empresa">Empresa / projeto</label><input id="empresa" autocomplete="off"></div>
+        <div><label for="fone">WhatsApp com DDD</label><input id="fone" type="tel" autocomplete="off"></div>
+      </div>
+    </section>
+    <section>
+      <h2>Serviços</h2>
+      <label for="modelo">Adicionar serviço</label>
+      <select id="modelo"></select>
+      <div id="itens"></div>
+    </section>
+    <section>
+      <h2>Condições</h2>
+      <div class="linha">
+        <div><label for="desconto">Desconto (R$)</label><input id="desconto" type="number" min="0" step="0.01"></div>
+        <div><label for="prazo">Prazo (dias úteis)</label><input id="prazo" type="number" min="0"></div>
+        <div><label for="validade">Validade (dias)</label><input id="validade" type="number" min="1"></div>
+        <div><label for="numero">Número</label><input id="numero"></div>
+      </div>
+      <label for="pagamento">Pagamento</label><input id="pagamento">
+      <label for="obs">Observações</label><textarea id="obs" rows="3"></textarea>
+    </section>
+    <section>
+      <h2>Orçamentos salvos</h2>
+      <select id="salvos"></select>
+      <div class="acoes">
+        <button type="button" id="abrir">Abrir</button>
+        <button type="button" id="apagar">Apagar</button>
+        <button type="button" id="novo">Novo orçamento</button>
+      </div>
+    </section>
+    <section>
+      <h2>Google Drive</h2>
+      <p id="nuvem" role="status"></p>
+      <div id="ligar">
+        <label for="driveUrl">Endereço do script (termina em /exec)</label><input id="driveUrl" type="url" autocomplete="off">
+        <label for="driveSenha">Senha do script</label><input id="driveSenha" type="password" autocomplete="off">
+        <div class="acoes"><button type="button" id="conectar">Conectar</button></div>
+      </div>
+      <div class="acoes"><button type="button" id="desligar" hidden>Desconectar deste aparelho</button></div>
+    </section>
+  </div>
+  <div>
+    <section>
+      <div class="acoes" style="margin:0">
+        <button type="button" class="main" id="baixar">Baixar PDF</button>
+        <button type="button" class="zap" id="enviar">Enviar PDF</button>
+        <button type="button" id="mensagem">Mensagem no WhatsApp</button>
+      </div>
+      <p id="aviso" role="status"></p>
+    </section>
+    <div id="folhas" aria-label="Prévia do PDF"></div>
+  </div>
+</main>
+
+<script src="../conteudo.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, props) => Object.assign(document.createElement(tag), props);
+const C = window.CONTEUDO, cores = C.aparencia.cores;
+const reais = v => (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const CAMPOS = ['cliente', 'empresa', 'fone', 'desconto', 'prazo', 'validade', 'numero', 'pagamento', 'obs'];
+let itens = [];
+const logo = new Image();
+logo.onload = () => desenhar();
+logo.src = '../' + C.aparencia.logo;
+
+const subtotal = () => itens.reduce((s, i) => s + (Number(i.qtd) || 0) * (Number(i.valor) || 0), 0);
+const total = () => Math.max(0, subtotal() - (Number($('desconto').value) || 0));
+
+// ---- dados guardados só neste navegador ----
+const ler = () => { try { return JSON.parse(localStorage.getItem('orcamentos')) || []; } catch (e) { return []; } };
+const atual = () => ({ ...Object.fromEntries(CAMPOS.map(c => [c, $(c).value])), itens });
+function guardar() {
+  const lista = ler().filter(o => o.numero !== $('numero').value);
+  if ($('cliente').value.trim() || itens.length) lista.unshift(atual());
+  localStorage.setItem('orcamentos', JSON.stringify(lista));
+  listar();
+}
+let noDrive = [];
+function listar() {
+  const todos = new Map(ler().map(o => [o.numero, o.cliente]));
+  noDrive.forEach(o => todos.set(o.numero, o.cliente));
+  const escolhido = $('salvos').value;
+  $('salvos').replaceChildren(...[...todos].sort((a, b) => b[0].localeCompare(a[0]))
+    .map(([numero, cliente]) => el('option', { value: numero, textContent: numero + ' · ' + (cliente || 'sem nome') })));
+  if (todos.has(escolhido)) $('salvos').value = escolhido;
+}
+
+// ---- Google Drive, através do script da sua própria conta ----
+const conexao = () => { try { return JSON.parse(localStorage.getItem('drive')); } catch (e) { return null; } };
+const nuvem = t => $('nuvem').textContent = t;
+async function drive(pedido, c = conexao()) {
+  let r;
+  try {
+    // texto simples evita a consulta prévia que o Apps Script não responde
+    r = await (await fetch(c.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ ...pedido, senha: c.senha }) })).json();
+  } catch (e) { throw new Error('sem resposta do Drive. Confira a internet e o endereço do script.'); }
+  if (r.erro) throw new Error(r.erro);
+  return r;
+}
+function estadoDrive() {
+  const ligado = !!conexao();
+  $('ligar').hidden = ligado;
+  $('desligar').hidden = !ligado;
+  if (!ligado) nuvem('Não conectado. Os orçamentos ficam só neste aparelho.');
+}
+async function atualizarDrive() {
+  if (!conexao()) return;
+  nuvem('Consultando o Drive...');
+  try { noDrive = (await drive({ acao: 'listar' })).lista; listar(); nuvem('Conectado. ' + noDrive.length + ' orçamento(s) no Drive.'); }
+  catch (e) { nuvem('Drive: ' + e.message); }
+}
+let fila = Promise.resolve();
+function enviarAoDrive(arquivo) {
+  if (!conexao()) return;
+  const dados = JSON.parse(JSON.stringify(atual()));
+  const base64 = new Promise(ok => { const f = new FileReader(); f.onload = () => ok(f.result.split(',')[1]); f.readAsDataURL(arquivo); });
+  nuvem('Salvando no Drive...');
+  fila = fila.then(async () => {
+    try {
+      await drive({ acao: 'salvar', numero: dados.numero, dados, pdf: await base64 });
+      noDrive = noDrive.filter(o => o.numero !== dados.numero).concat({ numero: dados.numero, cliente: dados.cliente });
+      listar();
+      nuvem('Orçamento ' + dados.numero + ' salvo no Drive.');
+    } catch (e) { nuvem('NÃO salvou no Drive: ' + e.message); }
+  });
+}
+function preencher(o) {
+  CAMPOS.forEach(c => $(c).value = o[c] ?? '');
+  itens = o.itens || [];
+  formItens();
+  desenhar();
+}
+function novo() {
+  const d = new Date(), dia = d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+  // data e hora: o número não se repete entre celular e computador
+  const hora = [d.getHours(), d.getMinutes(), d.getSeconds()].map(x => String(x).padStart(2, '0')).join('');
+  preencher({ numero: dia + '-' + hora, validade: 15, pagamento: C.orcamento.pagamento });
+}
+
+// ---- itens ----
+function formItens() {
+  $('itens').replaceChildren(...itens.map((item, i) => {
+    const f = el('fieldset');
+    f.append(el('legend', { textContent: 'Item ' + (i + 1) }));
+    const campo = (pai, chave, rotulo, props = {}, tag = 'input') => {
+      const caixa = el('div'), c = el(tag, { ...props, id: chave + i, value: item[chave] });
+      c.oninput = () => { item[chave] = c.value; desenhar(); };
+      caixa.append(el('label', { textContent: rotulo, htmlFor: chave + i }), c);
+      pai.append(caixa);
+    };
+    campo(f, 'nome', 'Serviço');
+    campo(f, 'detalhes', 'O que está incluso (um por linha)', { rows: 4 }, 'textarea');
+    const linha = el('div', { className: 'linha' });
+    campo(linha, 'qtd', 'Quantidade', { type: 'number', min: 0 });
+    campo(linha, 'valor', 'Valor unitário (R$)', { type: 'number', min: 0, step: '0.01' });
+    const tirar = el('button', { type: 'button', textContent: 'Remover item' });
+    tirar.onclick = () => { itens.splice(i, 1); formItens(); desenhar(); };
+    const acoes = el('div', { className: 'acoes' });
+    acoes.append(tirar);
+    f.append(linha, acoes);
+    return f;
+  }));
+}
+$('modelo').append(el('option', { value: '', textContent: 'Escolha...' }),
+  ...C.orcamento.servicos.map((s, i) => el('option', { value: i, textContent: s.nome + (s.preco === null ? '' : ' (' + reais(s.preco) + ')') })),
+  el('option', { value: 'livre', textContent: 'Outro (em branco)' }));
+$('modelo').onchange = e => {
+  const v = e.target.value;
+  if (v === '') return;
+  const s = C.orcamento.servicos[v] || { nome: '', itens: [], preco: null };
+  itens.push({ nome: s.nome, detalhes: s.itens.join('\n'), qtd: 1, valor: s.preco ?? '' });
+  if (s.prazo && s.prazo > Number($('prazo').value)) $('prazo').value = s.prazo;
+  e.target.value = '';
+  formItens();
+  desenhar();
+};
+
+// ---- folha A4: a prévia é exatamente o que vai para o PDF ----
+const L = 1240, A = 1754, M = 90;
+function desenhar() {
+  const folhas = [];
+  let g, y;
+  const fonte = (tam, peso = 400) => g.font = peso + ' ' + tam + 'px "Segoe UI",Arial,sans-serif';
+  const escrever = (t, x, yy, cor = cores.deep, alinhar = 'left') => { g.fillStyle = cor; g.textAlign = alinhar; g.fillText(t, x, yy); };
+  const faixa = (x, yy, w, h, cor) => { g.fillStyle = cor; g.fillRect(x, yy, w, h); };
+  function folha() {
+    const c = el('canvas', { width: L, height: A });
+    g = c.getContext('2d');
+    faixa(0, 0, L, A, '#fff');
+    faixa(0, 0, L, 24, cores.rust);
+    faixa(0, 24, L, 8, cores.orange);
+    faixa(0, A - 70, L, 70, cores.deep);
+    fonte(22);
+    const K = C.contato;
+    escrever('WhatsApp ' + String(K.whatsapp).replace(/^55(\d{2})(\d{5})(\d{4})$/, '($1) $2-$3') + '   ·   ' + K.instagramNome + '   ·   assismiranda.com', L / 2, A - 27, '#fff', 'center');
+    folhas.push(c);
+    y = 100;
+  }
+  const cabe = h => { if (y + h > A - 100) folha(); };
+  // quebra o texto na largura disponível
+  function paragrafo(texto, x, largura, tam, peso, cor, altura = tam * 1.45) {
+    String(texto).split('\n').forEach(trecho => {
+      fonte(tam, peso);
+      let linha = '';
+      const linhas = [];
+      trecho.split(' ').forEach(p => {
+        const teste = linha ? linha + ' ' + p : p;
+        if (g.measureText(teste).width <= largura) { linha = teste; return; }
+        if (linha) linhas.push(linha);
+        linha = p;
+        while (g.measureText(linha).width > largura) {
+          let n = linha.length - 1;
+          while (n > 1 && g.measureText(linha.slice(0, n)).width > largura) n--;
+          linhas.push(linha.slice(0, n));
+          linha = linha.slice(n);
+        }
+      });
+      linhas.push(linha);
+      linhas.forEach(t => { cabe(altura); fonte(tam, peso); y += altura; escrever(t, x, y, cor); });
+    });
+  }
+
+  folha();
+  if (logo.complete && logo.naturalWidth) {
+    const k = Math.min(300 / logo.naturalWidth, 150 / logo.naturalHeight);
+    g.drawImage(logo, M, 80, logo.naturalWidth * k, logo.naturalHeight * k);
+  }
+  const hoje = new Date();
+  fonte(52, 800); escrever('ORÇAMENTO', L - M, 130, cores.rust, 'right');
+  fonte(24); escrever('Nº ' + $('numero').value, L - M, 172, cores.deep, 'right');
+  escrever('Parnaíba, ' + hoje.toLocaleDateString('pt-BR'), L - M, 206, cores.deep, 'right');
+  y = 280;
+  faixa(M, y, 60, 7, cores.orange);
+  y += 16;
+  paragrafo('CLIENTE', M, L - 2 * M, 20, 700, cores.rust);
+  paragrafo($('cliente').value || '—', M, L - 2 * M, 32, 700);
+  if ($('empresa').value) paragrafo($('empresa').value, M, L - 2 * M, 24, 400);
+  y += 36;
+
+  cabe(60);
+  faixa(M, y, L - 2 * M, 56, cores.navy);
+  fonte(22, 700);
+  escrever('SERVIÇO', M + 20, y + 37, '#fff');
+  escrever('QTD', 830, y + 37, '#fff', 'right');
+  escrever('UNITÁRIO', 990, y + 37, '#fff', 'right');
+  escrever('TOTAL', L - M - 20, y + 37, '#fff', 'right');
+  y += 66;
+  itens.forEach(i => {
+    cabe(110);
+    const topo = y, pagina = folhas.length;
+    paragrafo(i.nome || 'Serviço', M + 20, 620, 26, 700);
+    const primeira = pagina === folhas.length ? topo + 26 * 1.45 : y;
+    fonte(24);
+    const q = Number(i.qtd) || 0;
+    if (pagina === folhas.length) {
+      escrever(q.toLocaleString('pt-BR'), 830, primeira, cores.deep, 'right');
+      escrever(i.valor === '' ? 'A combinar' : reais(i.valor), 990, primeira, cores.deep, 'right');
+      escrever(i.valor === '' ? '—' : reais(q * i.valor), L - M - 20, primeira, cores.deep, 'right');
+    }
+    String(i.detalhes || '').split('\n').filter(t => t.trim()).forEach(t => paragrafo('• ' + t.trim(), M + 20, 620, 21, 400, '#4a5670'));
+    y += 20;
+    faixa(M, y, L - 2 * M, 2, cores.cream);
+    y += 8;
+  });
+
+  cabe(180);
+  const desconto = Number($('desconto').value) || 0;
+  if (desconto) {
+    fonte(24);
+    [['Subtotal', reais(subtotal())], ['Desconto', '− ' + reais(desconto)]].forEach(([a, b]) => { y += 38; escrever(a, 830, y, cores.deep); escrever(b, L - M - 20, y, cores.deep, 'right'); });
+  }
+  y += 20;
+  faixa(700, y, L - M - 700, 84, cores.orange);
+  fonte(28, 700); escrever('TOTAL', 724, y + 53);
+  fonte(38, 800); escrever(reais(total()), L - M - 20, y + 56, cores.deep, 'right');
+  y += 130;
+
+  const condicoes = [];
+  if ($('pagamento').value) condicoes.push('Pagamento: ' + $('pagamento').value);
+  if (Number($('prazo').value)) condicoes.push('Prazo estimado: ' + $('prazo').value + ' dias úteis');
+  if (Number($('validade').value)) condicoes.push('Proposta válida por ' + $('validade').value + ' dias');
+  if (condicoes.length) { cabe(80); paragrafo('CONDIÇÕES', M, L - 2 * M, 20, 700, cores.rust); condicoes.forEach(t => paragrafo(t, M, L - 2 * M, 24, 400)); y += 24; }
+  if ($('obs').value.trim()) { cabe(80); paragrafo('OBSERVAÇÕES', M, L - 2 * M, 20, 700, cores.rust); paragrafo($('obs').value.trim(), M, L - 2 * M, 24, 400); }
+
+  $('folhas').replaceChildren(...folhas);
+}
+
+// ---- PDF: cada folha vira uma página A4, sem serviços externos ----
+function gerarPdf() {
+  const folhas = [...$('folhas').children], partes = [], posicoes = [];
+  let tamanho = 0;
+  const por = x => { const b = typeof x === 'string' ? new TextEncoder().encode(x) : x; partes.push(b); tamanho += b.length; };
+  const objeto = (n, corpo, binario) => {
+    posicoes[n] = tamanho;
+    por(n + ' 0 obj\n' + corpo + '\n');
+    if (binario) { por('stream\n'); por(binario); por('\nendstream\n'); }
+    por('endobj\n');
+  };
+  por('%PDF-1.4\n');
+  objeto(1, '<< /Type /Catalog /Pages 2 0 R >>');
+  objeto(2, '<< /Type /Pages /Kids [' + folhas.map((f, i) => (3 + i * 3) + ' 0 R').join(' ') + '] /Count ' + folhas.length + ' >>');
+  folhas.forEach((f, i) => {
+    const n = 3 + i * 3;
+    const jpg = Uint8Array.from(atob(f.toDataURL('image/jpeg', .92).split(',')[1]), c => c.charCodeAt(0));
+    const desenho = new TextEncoder().encode('q 595 0 0 842 0 0 cm /I Do Q');
+    objeto(n, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /I ' + (n + 2) + ' 0 R >> >> /Contents ' + (n + 1) + ' 0 R >>');
+    objeto(n + 1, '<< /Length ' + desenho.length + ' >>', desenho);
+    objeto(n + 2, '<< /Type /XObject /Subtype /Image /Width ' + f.width + ' /Height ' + f.height + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + jpg.length + ' >>', jpg);
+  });
+  const inicio = tamanho;
+  por('xref\n0 ' + posicoes.length + '\n0000000000 65535 f \n' + posicoes.slice(1).map(p => String(p).padStart(10, '0') + ' 00000 n \n').join(''));
+  por('trailer\n<< /Size ' + posicoes.length + ' /Root 1 0 R >>\nstartxref\n' + inicio + '\n%%EOF');
+  const nome = ('Orcamento-' + $('numero').value + '-' + ($('cliente').value || 'cliente'))
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9-]+/g, '-') + '.pdf';
+  return new File(partes, nome, { type: 'application/pdf' });
+}
+
+function baixar(arquivo) {
+  const a = el('a', { href: URL.createObjectURL(arquivo), download: arquivo.name });
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+}
+
+function texto() {
+  return ['Olá' + ($('cliente').value ? ', ' + $('cliente').value.trim() : '') + '! Segue o orçamento Nº ' + $('numero').value + ':', '',
+    ...itens.map(i => '• ' + (i.nome || 'Serviço') + (Number(i.qtd) !== 1 ? ' (x' + i.qtd + ')' : '') + ': ' + (i.valor === '' ? 'a combinar' : reais(i.qtd * i.valor))),
+    '', '*Total: ' + reais(total()) + '*',
+    ...(Number($('validade').value) ? ['Válido por ' + $('validade').value + ' dias.'] : [])].join('\n');
+}
+
+function abrirWhats() {
+  let n = $('fone').value.replace(/\D/g, '');
+  if (n.length === 10 || n.length === 11) n = '55' + n;
+  window.open('https://wa.me/' + n + '?text=' + encodeURIComponent(texto()), '_blank', 'noopener');
+}
+
+const pronto = () => {
+  if (itens.length) return true;
+  $('aviso').textContent = 'Adicione pelo menos um serviço.';
+  return false;
+};
+$('baixar').onclick = () => { if (!pronto()) return; guardar(); const arquivo = gerarPdf(); enviarAoDrive(arquivo); baixar(arquivo); $('aviso').textContent = 'PDF baixado.'; };
+$('mensagem').onclick = () => { if (!pronto()) return; guardar(); enviarAoDrive(gerarPdf()); abrirWhats(); };
+$('enviar').onclick = async () => {
+  if (!pronto()) return;
+  guardar();
+  const arquivo = gerarPdf();
+  enviarAoDrive(arquivo);
+  if (navigator.canShare && navigator.canShare({ files: [arquivo] })) {
+    try { await navigator.share({ files: [arquivo], text: texto() }); $('aviso').textContent = ''; return; }
+    catch (e) { if (e.name === 'AbortError') return; }
+  }
+  baixar(arquivo);
+  abrirWhats();
+  $('aviso').textContent = 'PDF baixado. Na conversa do WhatsApp, anexe o arquivo pelo clipe.';
+};
+
+CAMPOS.forEach(c => $(c).oninput = desenhar);
+$('abrir').onclick = async () => {
+  const numero = $('salvos').value;
+  if (!numero) return;
+  if (conexao() && noDrive.some(o => o.numero === numero)) {
+    nuvem('Abrindo do Drive...');
+    try { preencher((await drive({ acao: 'abrir', numero })).dados); nuvem('Orçamento ' + numero + ' aberto do Drive.'); return; }
+    catch (e) { nuvem('Drive: ' + e.message); }
+  }
+  const o = ler().find(x => x.numero === numero);
+  if (o) preencher(o);
+};
+$('apagar').onclick = async () => {
+  const numero = $('salvos').value;
+  if (!numero || !confirm('Apagar o orçamento ' + numero + '?' + (conexao() ? ' No Drive ele vai para a lixeira.' : ''))) return;
+  if (conexao()) {
+    try { await drive({ acao: 'apagar', numero }); noDrive = noDrive.filter(o => o.numero !== numero); }
+    catch (e) { nuvem('Não apagou: ' + e.message); return; }
+  }
+  localStorage.setItem('orcamentos', JSON.stringify(ler().filter(o => o.numero !== numero)));
+  listar();
+};
+$('conectar').onclick = async () => {
+  const c = { url: $('driveUrl').value.trim(), senha: $('driveSenha').value };
+  if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(c.url)) return nuvem('Use o endereço que começa com https://script.google.com/macros/s/ e termina em /exec.');
+  nuvem('Conectando...');
+  try { await drive({ acao: 'listar' }, c); } catch (e) { return nuvem('Drive: ' + e.message); }
+  localStorage.setItem('drive', JSON.stringify(c));
+  $('driveSenha').value = '';
+  estadoDrive();
+  atualizarDrive();
+};
+$('desligar').onclick = () => { localStorage.removeItem('drive'); noDrive = []; listar(); estadoDrive(); };
+$('novo').onclick = () => { guardar(); novo(); };
+listar();
+novo();
+estadoDrive();
+atualizarDrive();
+</script>
+</body>
+</html>

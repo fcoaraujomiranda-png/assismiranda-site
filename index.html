@@ -127,6 +127,8 @@ footer{padding:36px 0 100px;background:var(--deep);color:#fff;font-size:13px;let
 #zoom::backdrop{background:rgba(8,12,24,.85)}
 #zoom img{display:block;max-width:100%;max-height:70vh;margin:12px auto}
 #zoom .btn:hover{background:var(--rust);color:#fff}
+#foto{display:block;width:min(280px,100%);margin:0 0 24px;border-bottom:8px solid var(--orange)}
+.selo-previa{position:fixed;left:12px;bottom:12px;z-index:20;background:#000;color:#fff;padding:8px 14px;font-weight:700}
 @media(max-width:700px){.fotos{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
@@ -136,32 +138,32 @@ footer{padding:36px 0 100px;background:var(--deep);color:#fff;font-size:13px;let
 </svg>
 
 <header><div class="wrap">
-  <a href="#inicio"><img src="logo.png" alt="Assis Miranda Projetos Gráficos"></a>
-  <nav><a href="#servicos">Serviços</a><a href="#projetos">Projetos</a><a href="#sobre">Sobre</a><a href="#contato">Redes</a></nav>
+  <a href="#inicio"><img data-logo src="logo.png" alt="Assis Miranda Projetos Gráficos"></a>
+  <nav><a href="#servicos" data-c="menu.servicos">Serviços</a><a href="#projetos" data-c="menu.projetos">Projetos</a><a href="#sobre" data-c="menu.sobre">Sobre</a><a href="#contato" data-c="menu.contato">Redes</a></nav>
   <div class="head-actions">
-    <a class="btn insta" href="https://www.instagram.com/assismirandaof/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".6"/></svg>@assismirandaof</a>
-    <a class="btn main" href="#orcamentos">Orçamento</a>
+    <a class="btn insta" id="instagram" href="https://www.instagram.com/assismirandaof/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".6"/></svg><span data-c="contato.instagramNome">@assismirandaof</span></a>
+    <a class="btn main" href="#orcamentos" data-c="menu.orcamento">Orçamento</a>
   </div>
 </div></header>
 
 <main id="inicio">
 <div class="hero">
   <div class="copy">
-    <h1>Ideias que ganham <em>presença</em></h1>
-    <p class="spaced">Design Gráfico · Identidade Visual · Branding</p>
-    <p class="lead">Design gráfico, identidade visual e branding para marcas que querem ser vistas, lembradas e sentidas.</p>
+    <h1><span data-c="hero.titulo">Ideias que ganham</span> <em data-c="hero.destaque">presença</em></h1>
+    <p class="spaced" data-c="hero.linha">Design Gráfico · Identidade Visual · Branding</p>
+    <p class="lead" data-c="hero.texto">Design gráfico, identidade visual e branding para marcas que querem ser vistas, lembradas e sentidas.</p>
     <div class="actions">
-      <a class="btn main" href="#orcamentos">Ver valores e pedir orçamento</a>
-      <a class="btn zap js-zap" target="_blank" rel="noopener"><svg><use href="#zap"/></svg>Chamar no WhatsApp</a>
+      <a class="btn main" href="#orcamentos" data-c="hero.botaoValores">Ver valores e pedir orçamento</a>
+      <a class="btn zap js-zap" target="_blank" rel="noopener"><svg><use href="#zap"/></svg><span data-c="hero.botaoWhats">Chamar no WhatsApp</span></a>
     </div>
-    <p class="note">Parnaíba, Piauí · Projetos em todo o Brasil</p>
+    <p class="note" data-c="hero.local">Parnaíba, Piauí · Projetos em todo o Brasil</p>
   </div>
   <div class="geo">
-    <div class="n" style="grid-area:1/1/3/2"><span class="mark"><img src="logo.png" alt=""></span></div>
+    <div class="n" style="grid-area:1/1/3/2"><span class="mark"><img data-logo src="logo.png" alt=""></span></div>
     <div class="r" style="grid-area:1/2/3/3"></div>
     <div class="o" style="grid-area:1/3/2/4"></div>
-    <div class="n" style="grid-area:2/3/6/4"><span class="mark"><img src="logo.png" alt=""></span></div>
-    <div class="o" style="grid-area:3/1/4/3"><a class="btn" href="#projetos">Conheça os projetos</a></div>
+    <div class="n" style="grid-area:2/3/6/4"><span class="mark"><img data-logo src="logo.png" alt=""></span></div>
+    <div class="o" style="grid-area:3/1/4/3"><a class="btn" href="#projetos" data-c="hero.botaoProjetos">Conheça os projetos</a></div>
     <div class="r" style="grid-area:4/1/5/2"></div>
     <div class="c" style="grid-area:4/2/5/3"></div>
     <div class="n" style="grid-area:5/1/6/2"></div>
@@ -169,37 +171,23 @@ footer{padding:36px 0 100px;background:var(--deep);color:#fff;font-size:13px;let
   </div>
 </div>
 <section id="servicos"><div class="wrap">
-  <p class="kicker">O que eu faço</p>
-  <h2>Design que constrói marcas.</h2>
+  <p class="kicker" data-c="servicos.chamada">O que eu faço</p>
+  <h2 data-c="servicos.titulo">Design que constrói marcas.</h2>
   <article class="destaque">
     <div>
-      <small>MEU PRINCIPAL TRABALHO</small>
-      <h3>Designer Gráfico<br>Identidade Visual + Branding</h3>
-      <p>Marcas com personalidade, posicionamento e um visual consistente em todos os pontos de contato.</p>
-      <a class="btn main" href="#orcamentos">Ver valores</a>
+      <small data-c="servicos.principal.selo">MEU PRINCIPAL TRABALHO</small>
+      <h3 data-c="servicos.principal.titulo" style="white-space:pre-line">Designer Gráfico<br>Identidade Visual + Branding</h3>
+      <p data-c="servicos.principal.texto">Marcas com personalidade, posicionamento e um visual consistente em todos os pontos de contato.</p>
+      <a class="btn main" href="#orcamentos" data-c="servicos.principal.botao">Ver valores</a>
     </div>
-    <ul>
-      <li>Criação de logotipo</li>
-      <li>Identidade visual completa</li>
-      <li>Branding e rebranding</li>
-      <li>Peças e campanhas gráficas</li>
-    </ul>
+    <ul id="principalItens"></ul>
   </article>
-  <div class="grid quatro">
-    <article class="card"><small>01</small><h3>Marketing com Direção</h3><p>Planejamento para aproximar marcas, projetos e pessoas do público certo.</p></article>
-    <article class="card"><small>02</small><h3>AI Video Maker</h3><p>Vídeos com inteligência artificial, além de captação, direção e edição.</p></article>
-    <article class="card"><small>03</small><h3>Consultorias</h3><p>Orientação em marketing e processos para decidir os próximos passos.</p></article>
-    <article class="card"><small>04</small><h3>Social Media</h3><p>Planejamento, criação de conteúdo e acompanhamento de perfis.</p></article>
-  </div>
+  <div class="grid quatro" id="cartoesServicos"></div>
 </div></section>
 <section id="projetos"><div class="wrap">
-  <p class="kicker">Projetos selecionados</p>
-  <h2>Trabalho bom precisa marcar.</h2>
-  <div class="grid">
-    <a class="card" data-info="identidades" target="_blank" rel="noopener" href="https://drive.google.com/drive/folders/1ciQt6Gt2GVfsw8Vf9E53LcW-IvxqjZkH?usp=sharing"><small>BRANDING E DESIGN</small><h3>Identidades visuais +</h3><p>Marcas que traduzem personalidade, posicionamento e propósito.</p></a>
-    <a class="card" data-info="videos" target="_blank" rel="noopener" href="https://drive.google.com/drive/folders/1C-_TjHDiLFzdM1o5L5JyL54mlQZHaSlT?usp=sharing"><small>AUDIOVISUAL</small><h3>Portfólio de vídeos +</h3><p>Campanhas, eventos, redes sociais e projetos especiais.</p></a>
-    <a class="card" data-info="social" target="_blank" rel="noopener" href="https://drive.google.com/drive/folders/1YPFbN0_mGX7CfJDo4AUXpgrERrAhse8Z?usp=sharing"><small>CONTEÚDO E ESTRATÉGIA</small><h3>Social media +</h3><p>Planejamento, conteúdo e acompanhamento de perfis.</p></a>
-  </div>
+  <p class="kicker" data-c="projetos.chamada">Projetos selecionados</p>
+  <h2 data-c="projetos.titulo">Trabalho bom precisa marcar.</h2>
+  <div class="grid" id="cartoesProjetos"></div>
   <div id="galeria" hidden>
     <div class="filtros" role="group" aria-label="Filtrar trabalhos">
       <button type="button" class="btn" data-f="" aria-pressed="true">Todos</button>
@@ -210,7 +198,7 @@ footer{padding:36px 0 100px;background:var(--deep);color:#fff;font-size:13px;let
     <div class="fotos" id="fotos"></div>
   </div>
   <div id="videos" hidden>
-    <h3>Vídeos</h3>
+    <h3 data-c="projetos.tituloVideos">Vídeos</h3>
     <div class="videos" id="listaVideos"></div>
   </div>
   <dialog id="info" aria-labelledby="info-titulo">
@@ -227,8 +215,8 @@ footer{padding:36px 0 100px;background:var(--deep);color:#fff;font-size:13px;let
 </div></section>
 
 <section id="orcamentos"><div class="wrap">
-  <p class="kicker">Orçamento na hora</p>
-  <h2>Escolha o serviço e veja o valor.</h2>
+  <p class="kicker" data-c="orcamento.chamada">Orçamento na hora</p>
+  <h2 data-c="orcamento.titulo">Escolha o serviço e veja o valor.</h2>
   <div class="steps"><span class="on" id="s1">1. Serviço</span><span id="s2">2. Valor</span><span id="s3">3. Atendimento</span></div>
   <div class="grid" id="options"></div>
   <form class="panel" id="panel" hidden>
@@ -250,147 +238,25 @@ footer{padding:36px 0 100px;background:var(--deep);color:#fff;font-size:13px;let
 </div></section>
 
 <section id="sobre"><div class="wrap">
-  <p class="kicker">Quem está por trás</p>
-  <h2>Prazer, sou o Assis.</h2>
-  <p class="lead">Sou videomaker, designer gráfico e gestor de marketing. Uno olhar criativo, experiência prática e estratégia para transformar objetivos em comunicação que funciona.</p>
+  <p class="kicker" data-c="sobre.chamada">Quem está por trás</p>
+  <h2 data-c="sobre.titulo">Prazer, sou o Assis.</h2>
+  <img id="foto" alt="" hidden>
+  <p class="lead" data-c="sobre.texto" style="white-space:pre-line">Sou videomaker, designer gráfico e gestor de marketing. Uno olhar criativo, experiência prática e estratégia para transformar objetivos em comunicação que funciona.</p>
 </div></section>
 
 <section id="contato"><div class="wrap">
-  <p class="kicker">Redes e contato</p>
-  <h2>Vamos criar algo juntos?</h2>
+  <p class="kicker" data-c="contato.chamada">Redes e contato</p>
+  <h2 data-c="contato.titulo">Vamos criar algo juntos?</h2>
   <div class="social" id="social"></div>
 </div></section>
 </main>
 
-<footer><div class="wrap">Assis Miranda · Design · Vídeo · Marketing</div></footer>
+<footer><div class="wrap" data-c="contato.rodape">Assis Miranda · Design · Vídeo · Marketing</div></footer>
 <a class="float js-zap" target="_blank" rel="noopener" aria-label="Falar no WhatsApp"><svg><use href="#zap"/></svg></a>
 
+<script src="conteudo.js"></script>
 <script src="dados.js"></script>
 <script src="video.js"></script>
-<script>
-// ===== EDITE AQUI =====
-const WHATSAPP = '5586921434354';
-const REDES = [            // deixe url vazia para esconder o botão
-  { nome: 'Instagram', url: 'https://www.instagram.com/assismirandaof/' },
-  { nome: 'Canal no WhatsApp', url: '' },
-  { nome: 'YouTube', url: '' },
-  { nome: 'TikTok', url: '' },
-  { nome: 'Facebook', url: '' }
-];
-const SERVICOS = [         // preco null = "Sob consulta"
-  { nome: 'Logotipo + Identidade Visual', preco: 1200, prazo: 20, itens: ['Tudo da Criação de Logotipo', 'Paleta de cores e tipografia', 'Cartão de visita, timbrado e assinatura de e-mail', 'Capas e 6 modelos para redes sociais', 'Manual de identidade visual'] },
-  { nome: 'Logotipo + Branding / Rebranding', preco: 2200, prazo: 25, itens: ['Tudo da Criação de Logotipo', 'Análise de concorrentes e posicionamento', 'Tom de voz, mensagens e slogan', 'Guia de marca em PDF'] },
-  { nome: 'Criação de Logotipo', preco: 350, prazo: 10, itens: ['2 propostas de logotipo', 'Até 2 rodadas de ajustes', 'Versões principal, horizontal/vertical e monocromática', 'Arquivos em AI, PDF, SVG, PNG e JPG'] },
-  { nome: 'Design Gráfico', preco: null, itens: ['Peças e campanhas gráficas'] },
-  { nome: 'Marketing com Direção', preco: null, itens: ['Planejamento e direção de marketing'] },
-  { nome: 'AI Video Maker', preco: null, itens: ['Vídeos com inteligência artificial', 'Captação, direção e edição'] },
-  { nome: 'Consultorias', preco: null, itens: ['Marketing e processos'] },
-  { nome: 'Social Media', preco: null, itens: ['Planejamento, conteúdo e acompanhamento de perfis'] }
-];
-// ======================
-
-const $ = id => document.getElementById(id);
-const valor = s => s.preco === null ? 'Sob consulta' : s.preco.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-const link = msg => 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(msg);
-const el = (tag, props) => Object.assign(document.createElement(tag), props);
-let atual = null;
-
-document.querySelectorAll('.js-zap').forEach(a => a.href = link('Olá, Assis! Vim pelo seu site.'));
-REDES.filter(r => r.url).forEach(r => $('social').append(el('a', { className: 'btn', href: r.url, target: '_blank', rel: 'noopener', textContent: r.nome + ' ↗' })));
-$('social').append(el('a', { className: 'btn zap', href: link('Olá, Assis! Vim pelo seu site.'), target: '_blank', rel: 'noopener', textContent: 'WhatsApp direto ↗' }));
-
-SERVICOS.forEach(s => {
-  const b = el('button', { type: 'button', className: 'card option' });
-  b.setAttribute('aria-pressed', 'false');
-  b.append(el('strong', { textContent: s.nome }), el('span', { className: 'price', textContent: valor(s) }));
-  b.onclick = () => {
-    atual = s;
-    [...$('options').children].forEach(c => c.setAttribute('aria-pressed', c === b));
-    $('pName').textContent = s.nome;
-    $('pPrice').textContent = valor(s);
-    $('pItems').replaceChildren(...s.itens.map(i => el('li', { textContent: i })));
-    $('pNote').textContent = s.preco === null
-      ? 'O valor depende do escopo e é combinado no atendimento.'
-      : 'Prazo estimado: ' + s.prazo + ' dias úteis · 50% na aprovação e 50% na entrega.';
-    $('panel').hidden = false;
-    $('s2').className = 'on';
-    $('panel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-  };
-  $('options').append(b);
-});
-
-$('panel').onsubmit = e => {
-  e.preventDefault();
-  const f = e.target.elements;
-  const linhas = ['Olá, Assis! Quero seguir com este orçamento:', '',
-    'Serviço: ' + atual.nome, 'Valor: ' + valor(atual), 'Nome: ' + f.nome.value.trim()];
-  if (f.empresa.value.trim()) linhas.push('Empresa/projeto: ' + f.empresa.value.trim());
-  if (f.ideia.value.trim()) linhas.push('Ideia: ' + f.ideia.value.trim());
-  $('s3').className = 'on';
-  window.open(link(linhas.join('\n')), '_blank', 'noopener');
-};
-
-// ===== GALERIA: o conteúdo vem de dados.js (edite pelo painel em /admin) =====
-const TRABALHOS = (window.DADOS && window.DADOS.trabalhos) || [];
-if (TRABALHOS.length) {
-  $('galeria').hidden = false;
-  const zoom = $('zoom');
-  TRABALHOS.forEach(w => {
-    const b = el('button', { type: 'button' });
-    b.dataset.tipo = w.tipo;
-    if (w.largo) { b.className = 'largo'; b.style.aspectRatio = w.largo; }
-    b.append(el('img', { src: w.arquivo, alt: w.nome, loading: 'lazy' }));
-    b.onclick = () => {
-      zoom.querySelector('img').src = w.arquivo;
-      zoom.querySelector('img').alt = w.nome;
-      zoom.querySelector('p').textContent = w.nome;
-      zoom.showModal();
-    };
-    $('fotos').append(b);
-  });
-  document.querySelectorAll('.filtros button').forEach(f => f.onclick = () => {
-    document.querySelectorAll('.filtros button').forEach(o => o.setAttribute('aria-pressed', o === f));
-    [...$('fotos').children].forEach(c => c.hidden = !!f.dataset.f && c.dataset.tipo !== f.dataset.f);
-  });
-  document.querySelectorAll('.filtros button[data-f]').forEach(f => f.hidden = !!f.dataset.f && !TRABALHOS.some(w => w.tipo === f.dataset.f));
-  $('fechar').onclick = () => zoom.close();
-  zoom.onclick = e => { if (e.target === zoom) zoom.close(); };
-}
-// ===== VÍDEOS: o player só carrega quando a pessoa clica =====
-((window.DADOS && window.DADOS.videos) || []).forEach(v => {
-  const d = lerVideo(v.url);
-  if (!d) return;
-  const caixa = el('figure', { className: d.instagram ? 'vertical instagram' : d.vertical || v.vertical ? 'vertical' : '' });
-  const b = el('button', { type: 'button', textContent: '▶' });
-  b.setAttribute('aria-label', 'Reproduzir ' + v.titulo);
-  if (d.capa) b.style.backgroundImage = 'url("' + d.capa + '")';
-  b.onclick = () => b.replaceWith(el('iframe', { src: d.player, title: v.titulo, allow: 'autoplay; fullscreen; picture-in-picture', allowFullscreen: true }));
-  caixa.append(b, el('figcaption', { textContent: v.titulo }));
-  $('listaVideos').append(caixa);
-  $('videos').hidden = false;
-});
-// ===== INFORMATIVOS dos três quadros de Projetos =====
-const INFOS = {
-  identidades: { titulo: 'Identidades visuais', resumo: 'É o conjunto que dá cara à sua marca e faz o público reconhecê-la em qualquer lugar. Começa por entender a história, o público e o propósito do projeto.',
-    itens: ['Logomarca e suas versões', 'Paleta de cores e tipografia', 'Elementos gráficos e aplicações (camisas, redes sociais, impressos)', 'Manual da marca para usar do jeito certo'] },
-  videos: { titulo: 'Portfólio de vídeos', resumo: 'Vídeos para divulgar, contar histórias e registrar momentos, pensados para o lugar onde serão vistos.',
-    itens: ['Vídeos de campanhas e lançamentos', 'Cobertura de eventos', 'Vídeos curtos para Reels, Stories e TikTok', 'Criação com inteligência artificial'] },
-  social: { titulo: 'Social media', resumo: 'É o cuidado contínuo com os seus perfis, para publicar com constância, identidade e objetivo.',
-    itens: ['Planejamento e calendário de conteúdo', 'Criação de artes, vídeos e legendas', 'Organização das publicações', 'Acompanhamento dos resultados'] },
-};
-const info = document.getElementById('info');
-document.querySelectorAll('[data-info]').forEach(card => card.addEventListener('click', e => {
-  e.preventDefault();
-  const d = INFOS[card.dataset.info];
-  document.getElementById('info-titulo').textContent = d.titulo;
-  document.getElementById('info-resumo').textContent = d.resumo;
-  document.getElementById('info-itens').replaceChildren(...d.itens.map(x => Object.assign(document.createElement('li'), { textContent: x })));
-  document.getElementById('info-exemplos').href = card.href;
-  document.getElementById('info-zap').href = link('Olá, Assis! Quero saber mais sobre ' + d.titulo + '.');
-  info.showModal();
-}));
-document.getElementById('info-fechar').onclick = () => info.close();
-info.onclick = e => { const r = info.getBoundingClientRect(); if (e.target === info && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) info.close(); };
-</script>
+<script src="app.js"></script>
 </body>
 </html>

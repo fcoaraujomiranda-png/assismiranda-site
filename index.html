@@ -359,7 +359,7 @@ if (TRABALHOS.length) {
 ((window.DADOS && window.DADOS.videos) || []).forEach(v => {
   const d = lerVideo(v.url);
   if (!d) return;
-  const caixa = el('figure', { className: d.vertical ? 'vertical' : '' });
+  const caixa = el('figure', { className: d.vertical || v.vertical ? 'vertical' : '' });
   const b = el('button', { type: 'button', textContent: '▶' });
   b.setAttribute('aria-label', 'Reproduzir ' + v.titulo);
   if (d.capa) b.style.backgroundImage = 'url("' + d.capa + '")';

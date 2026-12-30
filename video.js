@@ -1,4 +1,4 @@
-// Reconhece links do YouTube e do Vimeo (usado pelo site e pelo painel)
+// Reconhece links do YouTube, Vimeo e Google Drive (usado pelo site e pelo painel)
 function lerVideo(endereco) {
   let u;
   try { u = new URL(String(endereco).trim()); } catch (e) { return null; }
@@ -15,6 +15,19 @@ function lerVideo(endereco) {
   if (host === 'vimeo.com' && /^\d+$/.test(partes[0] || '')) {
     const chave = /^\w+$/.test(partes[1] || '') ? '&h=' + partes[1] : '';
     return { player: 'https://player.vimeo.com/video/' + partes[0] + '?autoplay=1' + chave, capa: '', vertical: false };
+  }
+  if (host === 'drive.google.com') {
+    const arq = partes[0] === 'file' && partes[1] === 'd' ? partes[2]
+      : ['open', 'uc'].includes(partes[0]) ? u.searchParams.get('id') : null;
+    if (arq && /^[\w-]{10,}$/.test(arq)) {
+      const rk = u.searchParams.get('resourcekey');
+      const extra = rk && /^[\w-]+$/.test(rk) ? '&resourcekey=' + rk : '';
+      return {
+        player: 'https://drive.google.com/file/d/' + arq + '/preview' + extra.replace('&', '?'),
+        capa: 'https://drive.google.com/thumbnail?id=' + arq + '&sz=w640' + extra,
+        vertical: false
+      };
+    }
   }
   return null;
 }

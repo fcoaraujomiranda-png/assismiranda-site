@@ -100,8 +100,11 @@
     e.preventDefault();
     const f = e.target.elements;
     const linhas = ['Olá! Quero seguir com este orçamento:', '', 'Serviço: ' + atual.nome, 'Valor: ' + valor(atual), 'Nome: ' + f.nome.value.trim()];
-    if (f.empresa.value.trim()) linhas.push('Empresa/projeto: ' + f.empresa.value.trim());
-    if (f.ideia.value.trim()) linhas.push('Ideia: ' + f.ideia.value.trim());
+    // um dado por linha, com rótulo: o gerador em /orcamento lê esta mensagem
+    [['Empresa/projeto', 'empresa'], ['WhatsApp', 'fone'], ['CPF/CNPJ/RG', 'documento'], ['Rua', 'rua'], ['Nº', 'num'],
+      ['Complemento', 'complemento'], ['Bairro', 'bairro'], ['Cidade', 'cidade'], ['CEP', 'cep'], ['Ideia', 'ideia']].forEach(([rotulo, campo]) => {
+      if (f[campo] && f[campo].value.trim()) linhas.push(rotulo + ': ' + f[campo].value.trim());
+    });
     $('s3').className = 'on';
     window.open(link(linhas.join('\n')), '_blank', 'noopener');
   };

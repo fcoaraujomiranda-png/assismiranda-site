@@ -76,6 +76,8 @@ label{display:block;font-size:13px;font-weight:700;margin-bottom:12px}
 input,textarea{width:100%;margin-top:6px;padding:12px 14px;background:#fff;border:2px solid transparent;color:var(--deep);font:16px "Segoe UI",Arial,sans-serif}
 input:focus,textarea:focus{outline:none;border-color:var(--navy)}
 .note{font-size:13px;opacity:.8;margin-top:12px}
+.panel .linha{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px;align-items:end}
+@media(max-width:560px){.panel .linha{grid-template-columns:1fr}}
 .social{display:flex;gap:12px;flex-wrap:wrap}
 footer{padding:36px 0 100px;background:var(--deep);color:#fff;font-size:13px;letter-spacing:.3em;text-transform:uppercase}
 .float{position:fixed;right:20px;bottom:20px;z-index:10;width:60px;height:60px;border-radius:50%;background:var(--zap);display:grid;place-items:center;box-shadow:0 8px 30px rgba(0,0,0,.35)}
@@ -230,9 +232,21 @@ footer{padding:36px 0 100px;background:var(--deep);color:#fff;font-size:13px;let
     <div>
       <label>Seu nome<input name="nome" required autocomplete="name"></label>
       <label>Empresa / projeto (opcional)<input name="empresa" autocomplete="organization"></label>
+      <div class="linha">
+        <label>Seu WhatsApp com DDD<input name="fone" type="tel" required autocomplete="tel"></label>
+        <label>CPF, CNPJ ou RG<input name="documento" required></label>
+      </div>
+      <label>Rua<input name="rua" required autocomplete="address-line1"></label>
+      <div class="linha">
+        <label>Nº (ou S/N)<input name="num" required></label>
+        <label>Complemento (opcional)<input name="complemento" autocomplete="address-line2"></label>
+        <label>Bairro<input name="bairro" required></label>
+        <label>Cidade<input name="cidade" required autocomplete="address-level2"></label>
+        <label>CEP (opcional)<input name="cep" inputmode="numeric" autocomplete="postal-code"></label>
+      </div>
       <label>Conte sua ideia (opcional)<textarea name="ideia" rows="3"></textarea></label>
       <button class="btn zap" type="submit"><svg><use href="#zap"/></svg>Continuar para o atendimento</button>
-      <p class="note">O WhatsApp abre com o pedido preenchido. Você confere e envia.</p>
+      <p class="note">O WhatsApp abre com o pedido preenchido. Você confere e envia. Seus dados são usados só para preparar o orçamento.</p>
     </div>
   </form>
 </div></section>

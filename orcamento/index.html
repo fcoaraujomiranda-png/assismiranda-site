@@ -36,6 +36,13 @@ button.zap{background:#25d366;border-color:#25d366;color:#05250f}
 <main>
   <div>
     <section>
+      <h2>Pedido recebido pelo site</h2>
+      <label for="pedido">Copie a mensagem do cliente no WhatsApp e cole aqui</label>
+      <textarea id="pedido" rows="4"></textarea>
+      <div class="acoes"><button type="button" class="main" id="preencherPedido">Preencher a ficha</button></div>
+      <p id="avisoPedido" role="status"></p>
+    </section>
+    <section>
       <h2>Cliente</h2>
       <label for="cliente">Nome</label><input id="cliente" autocomplete="off">
       <div class="linha">
@@ -242,15 +249,45 @@ function formItens() {
 $('modelo').append(el('option', { value: '', textContent: 'Escolha...' }),
   ...C.orcamento.servicos.map((s, i) => el('option', { value: i, textContent: s.nome + (s.preco === null ? '' : ' (' + reais(s.preco) + ')') })),
   el('option', { value: 'livre', textContent: 'Outro (em branco)' }));
+function adicionar(s) {
+  itens.push({ nome: s.nome, detalhes: s.itens.join('\n'), qtd: 1, valor: s.preco ?? '' });
+  if (s.prazo && s.prazo > Number($('prazo').value)) $('prazo').value = s.prazo;
+  formItens();
+  desenhar();
+}
 $('modelo').onchange = e => {
   const v = e.target.value;
   if (v === '') return;
-  const s = C.orcamento.servicos[v] || { nome: '', itens: [], preco: null };
-  itens.push({ nome: s.nome, detalhes: s.itens.join('\n'), qtd: 1, valor: s.preco ?? '' });
-  if (s.prazo && s.prazo > Number($('prazo').value)) $('prazo').value = s.prazo;
   e.target.value = '';
-  formItens();
+  adicionar(C.orcamento.servicos[v] || { nome: '', itens: [], preco: null });
+};
+
+// ---- pedido colado do WhatsApp: cada dado vem em uma linha "Rótulo: valor" ----
+const ROTULOS = { 'nome': 'cliente', 'empresa/projeto': 'empresa', 'whatsapp': 'fone', 'cpf/cnpj/rg': 'documento', 'rua': 'rua', 'nº': 'num', 'complemento': 'complemento', 'bairro': 'bairro', 'cidade': 'cidade', 'cep': 'cep', 'serviço': 'servico', 'ideia': 'ideia' };
+function lerPedido(mensagem) {
+  const dados = {};
+  let ultimo = '';
+  String(mensagem).split(/\r?\n/).forEach(linha => {
+    const m = linha.match(/^\s*([^:]{2,20}):\s*(.*)$/);
+    const campo = m && ultimo !== 'ideia' && ROTULOS[m[1].trim().toLowerCase()];
+    if (campo) { dados[campo] = m[2].trim(); ultimo = campo; }
+    // a ideia é o último dado e pode ter várias linhas
+    else if (ultimo === 'ideia') dados.ideia += '\n' + linha;
+  });
+  return dados;
+}
+$('preencherPedido').onclick = () => {
+  const d = lerPedido($('pedido').value);
+  if (!d.cliente) { $('avisoPedido').textContent = 'Não achei os dados. Cole a mensagem inteira, do jeito que chegou.'; return; }
+  guardar();
+  novo();
+  CAMPOS.forEach(c => { if (d[c] !== undefined) $(c).value = d[c]; });
+  if (d.ideia) $('obs').value = 'Pedido: ' + d.ideia.trim();
+  const s = C.orcamento.servicos.find(x => x.nome === d.servico);
+  if (d.servico) adicionar(s || { nome: d.servico, itens: [], preco: null });
   desenhar();
+  $('pedido').value = '';
+  $('avisoPedido').textContent = 'Ficha preenchida. Confira os dados e o valor.';
 };
 
 // ---- folha A4: a prévia é exatamente o que vai para o PDF ----

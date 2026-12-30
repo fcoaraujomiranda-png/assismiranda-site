@@ -69,7 +69,7 @@ button:disabled{opacity:.45;cursor:default}
       <form id="novoVideo">
         <label for="vTitulo">Título</label>
         <input type="text" id="vTitulo" required maxlength="120">
-        <label for="vUrl">Link do YouTube, Vimeo ou Google Drive</label>
+        <label for="vUrl">Link do YouTube, Vimeo, Google Drive ou Reels do Instagram</label>
         <input type="url" id="vUrl" required placeholder="https://youtu.be/...">
         <p>No Drive, use o link do <b>vídeo</b> (não o da pasta) e compartilhe como <b>Qualquer pessoa com o link</b>.</p>
         <label><input type="checkbox" id="vVertical"> Vídeo em pé (formato Reels)</label>
@@ -240,7 +240,7 @@ $('sair').onclick = () => {
 $('novoVideo').onsubmit = e => {
   e.preventDefault();
   const url = $('vUrl').value.trim();
-  if (!lerVideo(url)) { $('erroVideo').textContent = 'Use o link de um vídeo do YouTube, Vimeo ou Google Drive (link de pasta não serve).'; return; }
+  if (!lerVideo(url)) { $('erroVideo').textContent = 'Use o link de um vídeo do YouTube, Vimeo, Google Drive ou Instagram (link de pasta ou de perfil não serve).'; return; }
   $('erroVideo').textContent = '';
   dados.videos.push({ titulo: $('vTitulo').value.trim(), url, ...($('vVertical').checked && { vertical: true }) });
   e.target.reset();

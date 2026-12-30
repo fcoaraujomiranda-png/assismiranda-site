@@ -115,6 +115,13 @@ footer{padding:36px 0 100px;background:var(--deep);color:#fff;font-size:13px;let
 #info li{margin:6px 0}
 #info .acoes{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
 #info .btn:hover{background:var(--rust);border-color:var(--rust);color:#fff}
+#videos{margin-top:48px}
+#videos h3{font-size:28px;margin:0 0 18px}
+.videos{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));align-items:start}
+.videos figure{margin:0}
+.videos button,.videos iframe{display:block;width:100%;aspect-ratio:16/9;border:0;background:var(--deep) center/cover no-repeat;color:#fff;font-size:40px;cursor:pointer}
+.videos .vertical button,.videos .vertical iframe{aspect-ratio:9/16}
+.videos figcaption{padding:10px 0;font-weight:700}
 #zoom{margin:auto;width:min(900px,92vw);border:0;padding:16px;background:var(--cream);color:var(--deep);text-align:center}
 #zoom::backdrop{background:rgba(8,12,24,.85)}
 #zoom img{display:block;max-width:100%;max-height:70vh;margin:12px auto}
@@ -201,6 +208,10 @@ footer{padding:36px 0 100px;background:var(--deep);color:#fff;font-size:13px;let
     </div>
     <div class="fotos" id="fotos"></div>
   </div>
+  <div id="videos" hidden>
+    <h3>Vídeos</h3>
+    <div class="videos" id="listaVideos"></div>
+  </div>
   <dialog id="info" aria-labelledby="info-titulo">
     <h3 id="info-titulo"></h3>
     <p id="info-resumo"></p>
@@ -253,6 +264,8 @@ footer{padding:36px 0 100px;background:var(--deep);color:#fff;font-size:13px;let
 <footer><div class="wrap">Assis Miranda · Design · Vídeo · Marketing</div></footer>
 <a class="float js-zap" target="_blank" rel="noopener" aria-label="Falar no WhatsApp"><svg><use href="#zap"/></svg></a>
 
+<script src="dados.js"></script>
+<script src="video.js"></script>
 <script>
 // ===== EDITE AQUI =====
 const WHATSAPP = '5586921434354';
@@ -316,23 +329,8 @@ $('panel').onsubmit = e => {
   window.open(link(linhas.join('\n')), '_blank', 'noopener');
 };
 
-// ===== GALERIA: uma linha por imagem. tipo: 'logo' ou 'identidade' =====
-const TRABALHOS = [
-  // { arquivo: 'projetos/nome-do-arquivo.jpg', nome: 'Nome do cliente', tipo: 'logo' },
-  // tipos: 'identidade', 'logo' ou 'camisa'. largo: proporção (largura / altura) para ocupar a linha toda
-  { arquivo: 'projetos/trapos-e-farrapos-banner.jpg', largo: '2000/889', tipo: 'identidade', nome: 'Trapos e Farrapos · Direção e criação da identidade visual · Quadrilha junina de São Paulo' },
-  { arquivo: 'projetos/trapos-e-farrapos-logo.png', tipo: 'identidade', nome: 'Trapos e Farrapos · Quadrilha junina de São Paulo' },
-  { arquivo: 'projetos/balancinha-selo.jpg', tipo: 'identidade', nome: 'Junina Balancinha · Rebranding da identidade visual' },
-  { arquivo: 'projetos/balancinha-simbolo.jpg', tipo: 'identidade', nome: 'Junina Balancinha · Símbolo' },
-  { arquivo: 'projetos/balancinha-manual.jpg', largo: '1672/941', tipo: 'identidade', nome: 'Junina Balancinha · Manual de arte' },
-  { arquivo: 'projetos/aislan-monteiro-manual.jpg', tipo: 'identidade', nome: 'Aislan Monteiro · Manual da marca' },
-  { arquivo: 'projetos/aislan-monteiro-logo.jpg', tipo: 'logo', nome: 'Aislan Monteiro · Logomarca' },
-  { arquivo: 'projetos/aislan-bya-camisa.jpg', largo: '2000/887', tipo: 'camisa', nome: 'Aislan Monteiro e Bya Nunes · Camisa e branding de marca' },
-  { arquivo: 'projetos/aislan-bya-detalhe.jpg', tipo: 'camisa', nome: 'Aislan Monteiro e Bya Nunes · Detalhe da camisa' },
-  { arquivo: 'projetos/igaracu-2026-camisa.jpg', tipo: 'camisa', nome: 'Junina Igaraçu · Camisa 2026' },
-  { arquivo: 'projetos/ballet-da-yara-acucena.jpg', tipo: 'camisa', nome: 'Ballet da Yara · Camisa Açucena' },
-  { arquivo: 'projetos/ballet-da-yara-cordel.jpg', tipo: 'camisa', nome: 'Ballet da Yara · Camisa em cordel' },
-];
+// ===== GALERIA: o conteúdo vem de dados.js (edite pelo painel em /admin) =====
+const TRABALHOS = (window.DADOS && window.DADOS.trabalhos) || [];
 if (TRABALHOS.length) {
   $('galeria').hidden = false;
   const zoom = $('zoom');
@@ -357,6 +355,19 @@ if (TRABALHOS.length) {
   $('fechar').onclick = () => zoom.close();
   zoom.onclick = e => { if (e.target === zoom) zoom.close(); };
 }
+// ===== VÍDEOS: o player só carrega quando a pessoa clica =====
+((window.DADOS && window.DADOS.videos) || []).forEach(v => {
+  const d = lerVideo(v.url);
+  if (!d) return;
+  const caixa = el('figure', { className: d.vertical ? 'vertical' : '' });
+  const b = el('button', { type: 'button', textContent: '▶' });
+  b.setAttribute('aria-label', 'Reproduzir ' + v.titulo);
+  if (d.capa) b.style.backgroundImage = 'url("' + d.capa + '")';
+  b.onclick = () => b.replaceWith(el('iframe', { src: d.player, title: v.titulo, allow: 'autoplay; fullscreen; picture-in-picture', allowFullscreen: true }));
+  caixa.append(b, el('figcaption', { textContent: v.titulo }));
+  $('listaVideos').append(caixa);
+  $('videos').hidden = false;
+});
 // ===== INFORMATIVOS dos três quadros de Projetos =====
 const INFOS = {
   identidades: { titulo: 'Identidades visuais', resumo: 'É o conjunto que dá cara à sua marca e faz o público reconhecê-la em qualquer lugar. Começa por entender a história, o público e o propósito do projeto.',

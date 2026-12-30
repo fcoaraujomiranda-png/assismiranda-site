@@ -69,6 +69,15 @@ window.DADOS = {
       "titulo": "Reels",
       "url": "https://drive.google.com/file/d/1na3snVHg8Kiasyt5T8RYXfsyPDEdX0-3/view?usp=sharing",
       "vertical": true
+    },
+    {
+      "titulo": "Reels",
+      "url": "https://drive.google.com/file/d/1JEDjDmawjGxcX1PZLam2atLWPbvtYTfJ/view?usp=sharing",
+      "vertical": true
+    },
+    {
+      "titulo": "Videos na Horizontal",
+      "url": "https://drive.google.com/file/d/1CzaCfbph_Q1fMMmE3JWQ2UZnbwtG5Udh/view?usp=sharing"
     }
   ]
 };

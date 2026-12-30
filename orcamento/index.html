@@ -16,7 +16,8 @@ h2{font-size:18px;margin:0 0 6px}
 main{max-width:1200px;margin:auto;padding:16px;display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
 section{background:#fff;padding:18px;margin-bottom:12px}
 label{display:block;font-weight:700;font-size:13px;margin:10px 0 3px}
-input,select,textarea{width:100%;min-height:44px;padding:8px 10px;border:2px solid #c9b3a6;font:inherit;background:#fff;color:inherit}
+input[type=checkbox]{width:18px;height:18px;min-height:0;vertical-align:-3px}
+input:not([type=checkbox]),select,textarea{width:100%;min-height:44px;padding:8px 10px;border:2px solid #c9b3a6;font:inherit;background:#fff;color:inherit}
 .linha{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 fieldset{border:2px solid #e3d3ca;margin:12px 0 0;padding:4px 12px 12px;min-width:0}
 legend{font-weight:700}
@@ -41,6 +42,8 @@ button.zap{background:#25d366;border-color:#25d366;color:#05250f}
         <div><label for="empresa">Empresa / projeto</label><input id="empresa" autocomplete="off"></div>
         <div><label for="fone">WhatsApp com DDD</label><input id="fone" type="tel" autocomplete="off"></div>
       </div>
+      <label for="documento">CPF, CNPJ ou RG (obrigatório)</label><input id="documento" autocomplete="off">
+      <label for="endereco">Endereço (obrigatório)</label><textarea id="endereco" rows="2" autocomplete="off"></textarea>
     </section>
     <section>
       <h2>Serviços</h2>
@@ -56,7 +59,13 @@ button.zap{background:#25d366;border-color:#25d366;color:#05250f}
         <div><label for="validade">Validade (dias)</label><input id="validade" type="number" min="1"></div>
         <div><label for="numero">Número</label><input id="numero"></div>
       </div>
-      <label for="pagamento">Pagamento</label><input id="pagamento">
+      <label for="pagamento">Condição de pagamento</label><input id="pagamento">
+      <fieldset id="formas">
+        <legend>Formas de pagamento aceitas</legend>
+        <label><input type="checkbox" value="Pix"> Pix</label>
+        <label><input type="checkbox" value="Transferência bancária"> Transferência bancária</label>
+        <label><input type="checkbox" value="Cartão"> Cartão</label>
+      </fieldset>
       <label for="obs">Observações</label><textarea id="obs" rows="3"></textarea>
     </section>
     <section>
@@ -83,8 +92,8 @@ button.zap{background:#25d366;border-color:#25d366;color:#05250f}
     <section>
       <div class="acoes" style="margin:0">
         <button type="button" class="main" id="baixar">Baixar PDF</button>
-        <button type="button" class="zap" id="enviar">Enviar PDF</button>
-        <button type="button" id="mensagem">Mensagem no WhatsApp</button>
+        <button type="button" class="zap" id="mensagem">Enviar ao WhatsApp do cliente</button>
+        <button type="button" id="enviar">Compartilhar PDF</button>
       </div>
       <p id="aviso" role="status"></p>
     </section>
@@ -98,7 +107,7 @@ const $ = id => document.getElementById(id);
 const el = (tag, props) => Object.assign(document.createElement(tag), props);
 const C = window.CONTEUDO, cores = C.aparencia.cores;
 const reais = v => (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-const CAMPOS = ['cliente', 'empresa', 'fone', 'desconto', 'prazo', 'validade', 'numero', 'pagamento', 'obs'];
+const CAMPOS = ['cliente', 'empresa', 'fone', 'documento', 'endereco', 'desconto', 'prazo', 'validade', 'numero', 'pagamento', 'obs'];
 let itens = [];
 const logo = new Image();
 logo.onload = () => desenhar();
@@ -109,7 +118,9 @@ const total = () => Math.max(0, subtotal() - (Number($('desconto').value) || 0))
 
 // ---- dados guardados só neste navegador ----
 const ler = () => { try { return JSON.parse(localStorage.getItem('orcamentos')) || []; } catch (e) { return []; } };
-const atual = () => ({ ...Object.fromEntries(CAMPOS.map(c => [c, $(c).value])), itens });
+const atual = () => ({ ...Object.fromEntries(CAMPOS.map(c => [c, $(c).value])), formas: formas(), itens });
+const caixas = () => [...document.querySelectorAll('#formas input')];
+const formas = () => caixas().filter(c => c.checked).map(c => c.value);
 function guardar() {
   const lista = ler().filter(o => o.numero !== $('numero').value);
   if ($('cliente').value.trim() || itens.length) lista.unshift(atual());
@@ -167,6 +178,8 @@ function enviarAoDrive(arquivo) {
 }
 function preencher(o) {
   CAMPOS.forEach(c => $(c).value = o[c] ?? '');
+  // orçamentos antigos não têm a lista: vêm com todas marcadas
+  caixas().forEach(c => c.checked = !o.formas || o.formas.includes(c.value));
   itens = o.itens || [];
   formItens();
   desenhar();
@@ -276,6 +289,9 @@ function desenhar() {
   paragrafo('CLIENTE', M, L - 2 * M, 20, 700, cores.rust);
   paragrafo($('cliente').value || '—', M, L - 2 * M, 32, 700);
   if ($('empresa').value) paragrafo($('empresa').value, M, L - 2 * M, 24, 400);
+  [['CPF/CNPJ/RG: ', 'documento'], ['Endereço: ', 'endereco'], ['WhatsApp: ', 'fone']].forEach(([rotulo, id]) => {
+    if ($(id).value.trim()) paragrafo(rotulo + $(id).value.trim(), M, L - 2 * M, 22, 400);
+  });
   y += 36;
 
   cabe(60);
@@ -321,7 +337,8 @@ function desenhar() {
   if (Number($('prazo').value)) condicoes.push('Prazo estimado: ' + $('prazo').value + ' dias úteis');
   if (Number($('validade').value)) condicoes.push('Proposta válida por ' + $('validade').value + ' dias');
   if (condicoes.length) { cabe(80); paragrafo('CONDIÇÕES', M, L - 2 * M, 20, 700, cores.rust); condicoes.forEach(t => paragrafo(t, M, L - 2 * M, 24, 400)); y += 24; }
-  if ($('obs').value.trim()) { cabe(80); paragrafo('OBSERVAÇÕES', M, L - 2 * M, 20, 700, cores.rust); paragrafo($('obs').value.trim(), M, L - 2 * M, 24, 400); }
+  if ($('obs').value.trim()) { cabe(80); paragrafo('OBSERVAÇÕES', M, L - 2 * M, 20, 700, cores.rust); paragrafo($('obs').value.trim(), M, L - 2 * M, 24, 400); y += 24; }
+  if (formas().length) { cabe(80); paragrafo('FORMAS DE PAGAMENTO', M, L - 2 * M, 20, 700, cores.rust); paragrafo(formas().join('  ·  '), M, L - 2 * M, 24, 700); }
 
   $('folhas').replaceChildren(...folhas);
 }
@@ -376,12 +393,24 @@ function abrirWhats() {
 }
 
 const pronto = () => {
-  if (itens.length) return true;
-  $('aviso').textContent = 'Adicione pelo menos um serviço.';
-  return false;
+  const falta = !itens.length ? 'Adicione pelo menos um serviço.'
+    : !$('documento').value.trim() ? 'Preencha o CPF, CNPJ ou RG do cliente.'
+    : !$('endereco').value.trim() ? 'Preencha o endereço do cliente.' : '';
+  $('aviso').textContent = falta;
+  return !falta;
 };
 $('baixar').onclick = () => { if (!pronto()) return; guardar(); const arquivo = gerarPdf(); enviarAoDrive(arquivo); baixar(arquivo); $('aviso').textContent = 'PDF baixado.'; };
-$('mensagem').onclick = () => { if (!pronto()) return; guardar(); enviarAoDrive(gerarPdf()); abrirWhats(); };
+// abre a conversa do número do cliente; o WhatsApp não deixa um site anexar o arquivo sozinho
+$('mensagem').onclick = () => {
+  if (!pronto()) return;
+  if ($('fone').value.replace(/\D/g, '').length < 10) { $('aviso').textContent = 'Preencha o WhatsApp do cliente com DDD.'; return; }
+  guardar();
+  const arquivo = gerarPdf();
+  enviarAoDrive(arquivo);
+  baixar(arquivo);
+  abrirWhats();
+  $('aviso').textContent = 'PDF baixado. Na conversa do cliente, toque no clipe e anexe o arquivo.';
+};
 $('enviar').onclick = async () => {
   if (!pronto()) return;
   guardar();
@@ -397,6 +426,7 @@ $('enviar').onclick = async () => {
 };
 
 CAMPOS.forEach(c => $(c).oninput = desenhar);
+caixas().forEach(c => c.onchange = desenhar);
 $('abrir').onclick = async () => {
   const numero = $('salvos').value;
   if (!numero) return;

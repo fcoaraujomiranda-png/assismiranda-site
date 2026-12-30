@@ -101,6 +101,18 @@ footer{padding:36px 0 100px;background:var(--deep);color:#fff;font-size:13px;let
 @media(max-width:1000px){.grid.quatro,#options{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:860px){.destaque{grid-template-columns:1fr}.destaque>div,.destaque ul{padding:28px}}
 @media(max-width:560px){.grid.quatro,#options{grid-template-columns:1fr}}
+.filtros{display:flex;gap:10px;flex-wrap:wrap;margin:40px 0 20px}
+.filtros [aria-pressed=true]{background:var(--orange);border-color:var(--orange);color:var(--deep)}
+.fotos{grid-auto-flow:dense;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.fotos button{border:0;padding:0;background:#fff;cursor:zoom-in;aspect-ratio:1;overflow:hidden}
+.fotos img{width:100%;height:100%;object-fit:contain;display:block;transition:transform .2s}
+.fotos button:hover img{transform:scale(1.04)}
+.fotos .largo{grid-column:1/-1}
+#zoom{margin:auto;width:min(900px,92vw);border:0;padding:16px;background:var(--cream);color:var(--deep);text-align:center}
+#zoom::backdrop{background:rgba(8,12,24,.85)}
+#zoom img{display:block;max-width:100%;max-height:70vh;margin:12px auto}
+#zoom .btn:hover{background:var(--rust);color:#fff}
+@media(max-width:700px){.fotos{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body>
@@ -173,6 +185,16 @@ footer{padding:36px 0 100px;background:var(--deep);color:#fff;font-size:13px;let
     <a class="card" target="_blank" rel="noopener" href="https://drive.google.com/drive/folders/1C-_TjHDiLFzdM1o5L5JyL54mlQZHaSlT?usp=sharing"><small>AUDIOVISUAL</small><h3>Portfólio de vídeos ↗</h3><p>Campanhas, eventos, redes sociais e projetos especiais.</p></a>
     <a class="card" target="_blank" rel="noopener" href="https://drive.google.com/drive/folders/1YPFbN0_mGX7CfJDo4AUXpgrERrAhse8Z?usp=sharing"><small>CONTEÚDO E ESTRATÉGIA</small><h3>Social media ↗</h3><p>Planejamento, conteúdo e acompanhamento de perfis.</p></a>
   </div>
+  <div id="galeria" hidden>
+    <div class="filtros" role="group" aria-label="Filtrar trabalhos">
+      <button type="button" class="btn" data-f="" aria-pressed="true">Todos</button>
+      <button type="button" class="btn" data-f="logo" aria-pressed="false">Logomarcas</button>
+      <button type="button" class="btn" data-f="identidade" aria-pressed="false">Identidades visuais</button>
+      <button type="button" class="btn" data-f="camisa" aria-pressed="false">Camisas</button>
+    </div>
+    <div class="fotos" id="fotos"></div>
+  </div>
+  <dialog id="zoom"><button type="button" class="btn" id="fechar">Fechar</button><img alt=""><p></p></dialog>
 </div></section>
 
 <section id="orcamentos"><div class="wrap">
@@ -276,6 +298,48 @@ $('panel').onsubmit = e => {
   $('s3').className = 'on';
   window.open(link(linhas.join('\n')), '_blank', 'noopener');
 };
+
+// ===== GALERIA: uma linha por imagem. tipo: 'logo' ou 'identidade' =====
+const TRABALHOS = [
+  // { arquivo: 'projetos/nome-do-arquivo.jpg', nome: 'Nome do cliente', tipo: 'logo' },
+  // tipos: 'identidade', 'logo' ou 'camisa'. largo: proporção (largura / altura) para ocupar a linha toda
+  { arquivo: 'projetos/trapos-e-farrapos-banner.jpg', largo: '2000/889', tipo: 'identidade', nome: 'Trapos e Farrapos · Direção e criação da identidade visual · Quadrilha junina de São Paulo' },
+  { arquivo: 'projetos/trapos-e-farrapos-logo.png', tipo: 'identidade', nome: 'Trapos e Farrapos · Quadrilha junina de São Paulo' },
+  { arquivo: 'projetos/balancinha-selo.jpg', tipo: 'identidade', nome: 'Junina Balancinha · Rebranding da identidade visual' },
+  { arquivo: 'projetos/balancinha-simbolo.jpg', tipo: 'identidade', nome: 'Junina Balancinha · Símbolo' },
+  { arquivo: 'projetos/balancinha-manual.jpg', largo: '1672/941', tipo: 'identidade', nome: 'Junina Balancinha · Manual de arte' },
+  { arquivo: 'projetos/aislan-monteiro-manual.jpg', tipo: 'identidade', nome: 'Aislan Monteiro · Manual da marca' },
+  { arquivo: 'projetos/aislan-monteiro-logo.jpg', tipo: 'logo', nome: 'Aislan Monteiro · Logomarca' },
+  { arquivo: 'projetos/aislan-bya-camisa.jpg', largo: '2000/887', tipo: 'camisa', nome: 'Aislan Monteiro e Bya Nunes · Camisa e branding de marca' },
+  { arquivo: 'projetos/aislan-bya-detalhe.jpg', tipo: 'camisa', nome: 'Aislan Monteiro e Bya Nunes · Detalhe da camisa' },
+  { arquivo: 'projetos/igaracu-2026-camisa.jpg', tipo: 'camisa', nome: 'Junina Igaraçu · Camisa 2026' },
+  { arquivo: 'projetos/ballet-da-yara-acucena.jpg', tipo: 'camisa', nome: 'Ballet da Yara · Camisa Açucena' },
+  { arquivo: 'projetos/ballet-da-yara-cordel.jpg', tipo: 'camisa', nome: 'Ballet da Yara · Camisa em cordel' },
+];
+if (TRABALHOS.length) {
+  $('galeria').hidden = false;
+  const zoom = $('zoom');
+  TRABALHOS.forEach(w => {
+    const b = el('button', { type: 'button' });
+    b.dataset.tipo = w.tipo;
+    if (w.largo) { b.className = 'largo'; b.style.aspectRatio = w.largo; }
+    b.append(el('img', { src: w.arquivo, alt: w.nome, loading: 'lazy' }));
+    b.onclick = () => {
+      zoom.querySelector('img').src = w.arquivo;
+      zoom.querySelector('img').alt = w.nome;
+      zoom.querySelector('p').textContent = w.nome;
+      zoom.showModal();
+    };
+    $('fotos').append(b);
+  });
+  document.querySelectorAll('.filtros button').forEach(f => f.onclick = () => {
+    document.querySelectorAll('.filtros button').forEach(o => o.setAttribute('aria-pressed', o === f));
+    [...$('fotos').children].forEach(c => c.hidden = !!f.dataset.f && c.dataset.tipo !== f.dataset.f);
+  });
+  document.querySelectorAll('.filtros button[data-f]').forEach(f => f.hidden = !!f.dataset.f && !TRABALHOS.some(w => w.tipo === f.dataset.f));
+  $('fechar').onclick = () => zoom.close();
+  zoom.onclick = e => { if (e.target === zoom) zoom.close(); };
+}
 </script>
 </body>
 </html>
